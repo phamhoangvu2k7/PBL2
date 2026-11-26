@@ -10,25 +10,25 @@ private:
     string username; 
     string passwordHash; 
     string personId;  // ma SV / GS / ADMIN
-    string role;
-    string fullName; 
-    string phone;  
+    string vai_tro;
+    string ho_ten; 
+    string sdt;  
     string email;
 
 public:
     Account();
     Account(const string& accountId, const string& username,
             const string& passwordHash, const string& personId,
-            const string& role, const string& fullName = "",
-            const string& phone = "", const string& email = "");
+            const string& vai_tro, const string& ho_ten = "",
+            const string& sdt = "", const string& email = "");
 
     string getAccountId() const;
     string getUsername() const;
     string getPasswordHash() const;
     string getPersonId() const;
-    string getRole() const;
-    string getFullName() const;
-    string getPhone() const;
+    string get_vai_tro() const;
+    string get_ho_ten() const;
+    string get_sdt() const;
     string getEmail() const;
 
     // ten hien thi, thieu thi dung username
@@ -38,9 +38,9 @@ public:
     void setUsername(const string& uname);
     void setPasswordHash(const string& hash);
     void setPersonId(const string& pid);
-    void setRole(const string& r);
-    void setFullName(const string& name);
-    void setPhone(const string& phone);
+    void set_vai_tro(const string& r);
+    void set_ho_ten(const string& name);
+    void set_sdt(const string& sdt);
     void setEmail(const string& email);
 
     void display() const;

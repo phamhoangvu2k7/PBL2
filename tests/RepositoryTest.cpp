@@ -77,7 +77,7 @@ TEST(Repo_Student_SaveThenLoadRoundTrip) {
                                  "12 Le Loi | Q1\\ghi chu", "Nam", "15/03/2007", "Toan,Ly", "T2,T4",
                                  120000.0, true, "CL001");
         CHECK_TRUE(repo.add(s));
-        s->setFullName("Nguyen Van Minh");
+        s->set_ho_ten("Nguyen Van Minh");
         CHECK_TRUE(repo.update(s));
     }
     StudentRepository again(f.path);
@@ -85,11 +85,11 @@ TEST(Repo_Student_SaveThenLoadRoundTrip) {
     Student* s = again.findById("SV001");
     CHECK_TRUE(s != nullptr);
     if (s) {
-        CHECK_EQ(s->getFullName(), string("Nguyen Van Minh"));
-        CHECK_EQ(s->getAddress(), string("12 Le Loi | Q1\\ghi chu"));
-        CHECK_EQ(s->getBudget(), 120000.0);
-        CHECK_TRUE(s->getHasTutor());
-        CHECK_EQ(s->getRegisteredClasses(), string("CL001"));
+        CHECK_EQ(s->get_ho_ten(), string("Nguyen Van Minh"));
+        CHECK_EQ(s->get_dia_chi(), string("12 Le Loi | Q1\\ghi chu"));
+        CHECK_EQ(s->get_ngan_sach(), 120000.0);
+        CHECK_TRUE(s->get_co_gia_su());
+        CHECK_EQ(s->get_lop_da_dang_ky(), string("CL001"));
     }
 }
 
@@ -105,8 +105,8 @@ TEST(Repo_Tutor_LoadsOldFileWithoutAchievements) {
     Tutor* t = repo.findById("GS001");
     CHECK_TRUE(t != nullptr);
     if (t) {
-        CHECK_EQ(t->getExpYears(), 3);
-        CHECK_EQ(t->getAchievements(), string(""));
+        CHECK_EQ(t->get_so_nam_kn(), 3);
+        CHECK_EQ(t->get_thanh_tich(), string(""));
     }
 }
 
@@ -119,7 +119,7 @@ TEST(Repo_Tutor_AchievementsRoundTrip) {
     }
     TutorRepository again(f.path);
     again.load();
-    CHECK_EQ(again.findById("GS001")->getAchievements(), string("Giai nhi HSG\nIELTS 8.0"));
+    CHECK_EQ(again.findById("GS001")->get_thanh_tich(), string("Giai nhi HSG\nIELTS 8.0"));
 }
 
 TEST(Repo_Load_SkipsBrokenLinesAndDuplicates) {
@@ -134,8 +134,8 @@ TEST(Repo_Load_SkipsBrokenLinesAndDuplicates) {
     ClassRepository repo(f.path);
     CHECK_TRUE(repo.load());
     CHECK_EQ(repo.size(), 1);
-    CHECK_EQ(repo.findById("CL001")->getSubject(), string("Toan"));
-    CHECK_EQ(repo.findById("CL001")->getTuitionFee(), 0.0);
+    CHECK_EQ(repo.findById("CL001")->get_mon_hoc(), string("Toan"));
+    CHECK_EQ(repo.findById("CL001")->get_hoc_phi(), 0.0);
 }
 
 TEST(Repo_Load_SyncsIdGenerator) {
@@ -159,7 +159,7 @@ TEST(Repo_Contract_RoundTrip) {
     ContractRepository again(f.path);
     CHECK_TRUE(again.load());
     CHECK_EQ(again.findById("HD001")->getTutorId(), string("GS001"));
-    CHECK_EQ(again.findById("HD001")->getStatus(), string("Active"));
+    CHECK_EQ(again.findById("HD001")->get_trang_thai(), string("Active"));
 }
 
 TEST(Repo_Account_FindByUsername) {
@@ -187,7 +187,7 @@ TEST(Repo_Account_LoadsOldFormatCRLFAndSkipsBadRole) {
     AccountRepository repo(f.path);
     CHECK_TRUE(repo.load());
     CHECK_EQ(repo.size(), 2);
-    CHECK_EQ(repo.findByUsername("admin")->getRole(), string("Admin"));   // khong dinh \r
+    CHECK_EQ(repo.findByUsername("admin")->get_vai_tro(), string("Admin"));   // khong dinh \r
     CHECK_EQ(repo.findByUsername("student")->getEmail(), string("an@gmail.com"));
     CHECK_TRUE(repo.findByUsername("hacker") == nullptr);
 }
@@ -207,7 +207,7 @@ TEST(Repo_Account_SaveThenLoadKeepsProfile) {
     CHECK_TRUE(a != nullptr);
     if (a) {
         CHECK_EQ(a->getPersonId(), string("GS003"));
-        CHECK_EQ(a->getFullName(), string("Tran Thi Lan"));
+        CHECK_EQ(a->get_ho_ten(), string("Tran Thi Lan"));
     }
 }
 
@@ -271,11 +271,11 @@ TEST(Repo_Contract_EndInfoRoundTripAndOldFormat) {
         Contract* c = repo.findById("HD001");
         CHECK_TRUE(c != nullptr);
         if (c) {
-            CHECK_EQ(c->getRequestedBy(), string(""));
-            c->setStatus("Ended");
-            c->setRequestedBy("SV001");
-            c->setEndReason("Chuyen nha | xa");
-            c->setEndedOn("29/10/2026");
+            CHECK_EQ(c->get_nguoi_yeu_cau(), string(""));
+            c->set_trang_thai("Ended");
+            c->set_nguoi_yeu_cau("SV001");
+            c->set_ly_do_ket_thuc("Chuyen nha | xa");
+            c->set_ngay_da_ket_thuc("29/10/2026");
             repo.update(c);
         }
     }
@@ -284,10 +284,10 @@ TEST(Repo_Contract_EndInfoRoundTripAndOldFormat) {
     Contract* c = again.findById("HD001");
     CHECK_TRUE(c != nullptr);
     if (c) {
-        CHECK_EQ(c->getStatus(), string("Ended"));
-        CHECK_EQ(c->getRequestedBy(), string("SV001"));
-        CHECK_EQ(c->getEndReason(), string("Chuyen nha | xa"));
-        CHECK_EQ(c->getEndedOn(), string("29/10/2026"));
+        CHECK_EQ(c->get_trang_thai(), string("Ended"));
+        CHECK_EQ(c->get_nguoi_yeu_cau(), string("SV001"));
+        CHECK_EQ(c->get_ly_do_ket_thuc(), string("Chuyen nha | xa"));
+        CHECK_EQ(c->get_ngay_da_ket_thuc(), string("29/10/2026"));
     }
 }
 

@@ -13,14 +13,14 @@ protected:
     string contractId;
     string tutorId;
     string studentId;
-    string startDate;
-    string endDate;
-    string subjects;
-    string status;
+    string ngay_bat_dau;
+    string ngay_ket_thuc;
+    string mon_hoc;
+    string trang_thai;
     // ket thuc hop dong
-    string requestedBy; 
-    string endReason;
-    string endedOn;     
+    string nguoi_yeu_cau; 
+    string ly_do_ket_thuc;
+    string ngay_da_ket_thuc;     
 
     //lien ket
     Student* student;
@@ -29,20 +29,20 @@ protected:
 public:
     Contract();
     Contract(const string& contractId, const string& tutorId, const string& studentId,
-             const string& startDate, const string& endDate, const string& subjects,
-             const string& status);
+             const string& ngay_bat_dau, const string& ngay_ket_thuc, const string& mon_hoc,
+             const string& trang_thai);
     virtual ~Contract();
 
     string getContractId() const;
     string getTutorId() const;
     string getStudentId() const;
-    string getStartDate() const;
-    string getEndDate() const;
-    string getSubjects() const;
-    string getStatus() const;
-    string getRequestedBy() const;
-    string getEndReason() const;
-    string getEndedOn() const;
+    string get_ngay_bat_dau() const;
+    string get_ngay_ket_thuc() const;
+    string get_mon_hoc() const;
+    string get_trang_thai() const;
+    string get_nguoi_yeu_cau() const;
+    string get_ly_do_ket_thuc() const;
+    string get_ngay_da_ket_thuc() const;
 
     Student* getStudent() const;
     Tutor* getTutor() const;
@@ -50,13 +50,13 @@ public:
     void setContractId(const string& id);
     void setTutorId(const string& id);
     void setStudentId(const string& id);
-    void setStartDate(const string& start);
-    void setEndDate(const string& end);
-    void setSubjects(const string& sub);
-    void setStatus(const string& st);
-    void setRequestedBy(const string& personId);
-    void setEndReason(const string& reason);
-    void setEndedOn(const string& date);
+    void set_ngay_bat_dau(const string& start);
+    void set_ngay_ket_thuc(const string& end);
+    void set_mon_hoc(const string& sub);
+    void set_trang_thai(const string& st);
+    void set_nguoi_yeu_cau(const string& personId);
+    void set_ly_do_ket_thuc(const string& reason);
+    void set_ngay_da_ket_thuc(const string& date);
 
     // gan con tro, co doi tuong thi cap nhat luon ID
     void setStudent(Student* s);

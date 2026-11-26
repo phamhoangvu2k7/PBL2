@@ -5,10 +5,10 @@
 string TutorRepository::idOf(const Tutor& t) const { return t.getId(); }
 
 vector<string> TutorRepository::toRecord(const Tutor& t) const {
-    return {t.getId(), t.getFullName(), t.getPhone(), t.getEmail(), t.getAddress(), t.getGender(),
-            t.getDateOfBirth(), t.getSubjects(), t.getQualification(), to_string(t.getExpYears()),
-            to_string(t.getHourlyRate()), t.getSchedule(), t.getIsAvailable() ? "1" : "0",
-            t.getRegisteredClasses(), t.getAchievements()};
+    return {t.getId(), t.get_ho_ten(), t.get_sdt(), t.getEmail(), t.get_dia_chi(), t.get_gioi_tinh(),
+            t.get_ngay_sinh(), t.get_mon_hoc(), t.get_trinh_do(), to_string(t.get_so_nam_kn()),
+            to_string(t.get_luong_theo_gio()), t.getSchedule(), t.get_con_nhan_lop() ? "1" : "0",
+            t.get_lop_da_dang_ky(), t.get_thanh_tich()};
 }
 
 // file cu khong co cot thanh tich (cot thu 15) van doc duoc

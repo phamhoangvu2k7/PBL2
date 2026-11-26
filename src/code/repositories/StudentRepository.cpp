@@ -5,9 +5,9 @@
 string StudentRepository::idOf(const Student& s) const { return s.getId(); }
 
 vector<string> StudentRepository::toRecord(const Student& s) const {
-    return {s.getId(), s.getFullName(), s.getGrade(), s.getPhone(), s.getEmail(), s.getAddress(),
-            s.getGender(), s.getDateOfBirth(), s.getSubjects(), s.getSchedule(),
-            to_string(s.getBudget()), s.getHasTutor() ? "1" : "0", s.getRegisteredClasses()};
+    return {s.getId(), s.get_ho_ten(), s.get_khoi_lop(), s.get_sdt(), s.getEmail(), s.get_dia_chi(),
+            s.get_gioi_tinh(), s.get_ngay_sinh(), s.get_mon_hoc(), s.getSchedule(),
+            to_string(s.get_ngan_sach()), s.get_co_gia_su() ? "1" : "0", s.get_lop_da_dang_ky()};
 }
 
 Student* StudentRepository::fromRecord(const vector<string>& r) const {

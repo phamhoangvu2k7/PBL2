@@ -16,12 +16,12 @@ private:
     string contractId;
     string studentId;
     string tutorId;
-    string subject;
+    string mon_hoc;
     Schedule schedule;
-    string startDate;
-    string endDate;
-    string status;
-    double tuitionFee;
+    string ngay_bat_dau;
+    string ngay_ket_thuc;
+    string trang_thai;
+    double hoc_phi;
 
     Student* student;
     Tutor* tutor;
@@ -30,20 +30,20 @@ private:
 public:
     Class();
     Class(const string& classId, const string& contractId, const string& studentId,
-          const string& tutorId, const string& subject, const Schedule& schedule,
-          const string& startDate, const string& endDate, const string& status,
-          double tuitionFee);
+          const string& tutorId, const string& mon_hoc, const Schedule& schedule,
+          const string& ngay_bat_dau, const string& ngay_ket_thuc, const string& trang_thai,
+          double hoc_phi);
 
     string getClassId() const;
     string getContractId() const;
     string getStudentId() const;
     string getTutorId() const;
-    string getSubject() const;
+    string get_mon_hoc() const;
     const Schedule& getSchedule() const;
-    string getStartDate() const;
-    string getEndDate() const;
-    string getStatus() const;
-    double getTuitionFee() const;
+    string get_ngay_bat_dau() const;
+    string get_ngay_ket_thuc() const;
+    string get_trang_thai() const;
+    double get_hoc_phi() const;
 
     Student* getStudent() const;
     Tutor* getTutor() const;
@@ -53,12 +53,12 @@ public:
     void setContractId(const string& id);
     void setStudentId(const string& id);
     void setTutorId(const string& id);
-    void setSubject(const string& sub);
+    void set_mon_hoc(const string& sub);
     void setSchedule(const Schedule& sch);
-    void setStartDate(const string& start);
-    void setEndDate(const string& end);
-    void setStatus(const string& st);
-    void setTuitionFee(double fee);
+    void set_ngay_bat_dau(const string& start);
+    void set_ngay_ket_thuc(const string& end);
+    void set_trang_thai(const string& st);
+    void set_hoc_phi(double fee);
 
     // gan con tro, co doi tuong thi cap nhat luon ID
     void setStudent(Student* s);
