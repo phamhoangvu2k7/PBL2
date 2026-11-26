@@ -116,7 +116,7 @@ bool    AuthService::da_dang_nhap()       const { return currentUser != nullptr;
 Account* AuthService::tai_khoan_hien_tai()  const { return currentUser; }
 
 string AuthService::vai_tro_hien_tai() const {
-    return currentUser ? currentUser->getRole() : "";
+    return currentUser ? currentUser->get_vai_tro() : "";
 }
 
 string AuthService::ma_nguoi_hien_tai() const {
@@ -127,7 +127,7 @@ string AuthService::ten_hien_tai() const {
     return currentUser ? currentUser->getDisplayName() : "";
 }
 
-bool AuthService::la_admin()   const { return currentUser && currentUser->getRole() == "Admin"; }
+bool AuthService::la_admin()   const { return currentUser && currentUser->get_vai_tro() == "Admin"; }
 
 bool AuthService::username_ton_tai(const string& username) const {
     return accountRepo.findByUsername(username) != nullptr;
@@ -149,7 +149,7 @@ bool AuthService::co_the_xoa_tai_khoan(const string& personId, string* outError)
     }
     for (Account* a : accountRepo.toVector()) {
         if (a->getPersonId() != personId) continue;
-        if (a->getRole() == "Admin") return bao_loi(outError, "Khong the xoa tai khoan Admin!");
+        if (a->get_vai_tro() == "Admin") return bao_loi(outError, "Khong the xoa tai khoan Admin!");
         if (a == currentUser) return bao_loi(outError, "Khong the xoa tai khoan dang dang nhap!");
     }
     return true;

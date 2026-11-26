@@ -7,15 +7,15 @@ using namespace std;
 
 // khung gio
 struct ScheduleSlot {
-    unsigned dayMask;
-    int startMin; 
-    int endMin;
+    unsigned mask_thu;
+    int phut_bat_dau; 
+    int phut_ket_thuc;
 };
 
 // lich hoc gom nhieu khung gio
 class Schedule {
 private:
-    vector<ScheduleSlot> entries;
+    vector<ScheduleSlot> cac_khung;
 
 public:
     static constexpr int DAY_COUNT = 7;
@@ -28,7 +28,7 @@ public:
     static bool doc_gio(const string& text, int& minutes);  // phut phai chia het cho 15
 
     // thao tac
-    bool them_khung(unsigned dayMask, int startMin, int endMin, string* err = nullptr);
+    bool them_khung(unsigned mask_thu, int phut_bat_dau, int phut_ket_thuc, string* err = nullptr);
     bool xoa_khung(int index);
     void xoa_het();
 

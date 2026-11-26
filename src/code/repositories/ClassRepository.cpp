@@ -5,9 +5,9 @@
 string ClassRepository::idOf(const Class& c) const { return c.getClassId(); }
 
 vector<string> ClassRepository::toRecord(const Class& c) const {
-    return {c.getClassId(), c.getContractId(), c.getStudentId(), c.getTutorId(), c.getSubject(),
-            c.getSchedule().chuoi_luu(), c.getStartDate(), c.getEndDate(), c.getStatus(),
-            to_string(c.getTuitionFee())};
+    return {c.getClassId(), c.getContractId(), c.getStudentId(), c.getTutorId(), c.get_mon_hoc(),
+            c.getSchedule().chuoi_luu(), c.get_ngay_bat_dau(), c.get_ngay_ket_thuc(), c.get_trang_thai(),
+            to_string(c.get_hoc_phi())};
 }
 
 Class* ClassRepository::fromRecord(const vector<string>& r) const {

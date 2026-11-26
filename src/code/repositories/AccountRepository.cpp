@@ -18,8 +18,8 @@ string AccountRepository::idOf(const Account& a) const {
 
 vector<string> AccountRepository::toRecord(const Account& a) const {
   return {a.getAccountId(), a.getUsername(), a.getPasswordHash(),
-          a.getPersonId(),  a.getRole(),     a.getFullName(),
-          a.getPhone(),     a.getEmail()};
+          a.getPersonId(),  a.get_vai_tro(),     a.get_ho_ten(),
+          a.get_sdt(),     a.getEmail()};
 }
 
 Account* AccountRepository::fromRecord(const vector<string>& r) const {

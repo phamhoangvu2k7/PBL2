@@ -50,18 +50,18 @@ TEST(Svc_OpenBookApproveFlow) {
     Env e;
     string cls = e.open("T2,T4 (18:00-20:00)");
     CHECK_EQ(cls, string("CL001"));
-    CHECK_EQ(e.svc.tim_lop(cls)->getSchedule(), string("T2,T4 (18:00-20:00)"));
+    CHECK_EQ(e.svc.tim_lop(cls)->getSchedule().chuoi_luu(), string("T2,T4 (18:00-20:00)"));
 
     string err;
     CHECK_TRUE(e.svc.dang_ky_lop("SV001", cls, &err));
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("PENDING"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("PENDING"));
     CHECK_FALSE(e.svc.dang_ky_lop("SV002", cls, &err));   // da co nguoi dat
 
     CHECK_FALSE(e.svc.duyet_lop("GS999", cls));        // sai gia su
     CHECK_TRUE(e.svc.duyet_lop("GS001", cls));
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("ACTIVE"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("ACTIVE"));
     CHECK_EQ(e.svc.ds_hop_dong().size(), (size_t)1);
-    CHECK_TRUE(e.svc.tim_hoc_vien("SV001")->getHasTutor());
+    CHECK_TRUE(e.svc.tim_hoc_vien("SV001")->get_co_gia_su());
 }
 
 TEST(Svc_RejectReopensClass) {
@@ -69,7 +69,7 @@ TEST(Svc_RejectReopensClass) {
     string cls = e.open("T3 (18:00-20:00)");
     e.svc.dang_ky_lop("SV001", cls);
     CHECK_TRUE(e.svc.tu_choi_lop("GS001", cls));
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("AVAILABLE"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("AVAILABLE"));
     CHECK_EQ(e.svc.tim_lop(cls)->getStudentId(), string(""));
     CHECK_TRUE(e.svc.dang_ky_lop("SV002", cls));
 }
@@ -121,18 +121,18 @@ TEST(Svc_ProfileUpdateAndValidation) {
     p.gender = "Nam"; p.dateOfBirth = "01/02/2008"; p.grade = "11"; p.budget = 1000;
     string err;
     CHECK_TRUE(e.svc.sua_ho_so_hv("SV001", p, &err));
-    CHECK_EQ(e.svc.tim_hoc_vien("SV001")->getFullName(), string("Nguyen Van Minh"));
+    CHECK_EQ(e.svc.tim_hoc_vien("SV001")->get_ho_ten(), string("Nguyen Van Minh"));
 
     p.phone = "123";
     CHECK_FALSE(e.svc.sua_ho_so_hv("SV001", p, &err));
-    CHECK_EQ(e.svc.tim_hoc_vien("SV001")->getPhone(), string("0911222333"));   // giu nguyen
+    CHECK_EQ(e.svc.tim_hoc_vien("SV001")->get_sdt(), string("0911222333"));   // giu nguyen
     CHECK_FALSE(e.svc.sua_ho_so_hv("SV999", p, &err));
 
     TutorProfile t;
     t.fullName = "Le Thi Hoa"; t.phone = "0944555666"; t.email = "hoa@gmail.com";
     t.subjects = "Hoa"; t.achievements = "Giai nhi"; t.expYears = 4;
     CHECK_TRUE(e.svc.sua_ho_so_gs("GS001", t, &err));
-    CHECK_EQ(e.svc.tim_gia_su("GS001")->getExpYears(), 4);
+    CHECK_EQ(e.svc.tim_gia_su("GS001")->get_so_nam_kn(), 4);
     t.expYears = -1;
     CHECK_FALSE(e.svc.sua_ho_so_gs("GS001", t, &err));
 }
@@ -153,7 +153,7 @@ TEST(Svc_Persistence_SurvivesRestart) {
     CenterService svc(s, t, c, k);
     CHECK_TRUE(svc.nap_du_lieu());
     CHECK_EQ(svc.ds_lop().size(), (size_t)4);
-    CHECK_EQ(svc.tim_lop("CL001")->getStatus(), string("ACTIVE"));
+    CHECK_EQ(svc.tim_lop("CL001")->get_trang_thai(), string("ACTIVE"));
     CHECK_EQ(svc.ds_hop_dong().size(), (size_t)1);
 
     // ma moi khong trung ma cu
@@ -236,7 +236,7 @@ TEST(Auth_AssignPersonIdsAndProfileSync) {
     // ma moi khong trung du lieu mau
     e.auth.login("hs", "matkhau1");
     CHECK_EQ(e.auth.ma_nguoi_hien_tai(), string("SV003"));
-    CHECK_EQ(svc.tim_hoc_vien("SV003")->getFullName(), string("Nguyen Hoang Nam"));
+    CHECK_EQ(svc.tim_hoc_vien("SV003")->get_ho_ten(), string("Nguyen Hoang Nam"));
     e.auth.login("gs", "matkhau2");
     CHECK_EQ(e.auth.ma_nguoi_hien_tai(), string("GS003"));
 
@@ -297,7 +297,7 @@ TEST(Svc_StudentCancelBooking) {
     CHECK_FALSE(e.svc.rut_dang_ky("SV002", a, &err));   // nguoi khac
     CHECK_FALSE(e.svc.rut_dang_ky("SV001", "CL999", &err));
     CHECK_TRUE(e.svc.rut_dang_ky("SV001", a, &err));
-    CHECK_EQ(e.svc.tim_lop(a)->getStatus(), string("AVAILABLE"));
+    CHECK_EQ(e.svc.tim_lop(a)->get_trang_thai(), string("AVAILABLE"));
     CHECK_EQ(e.svc.tim_lop(a)->getStudentId(), string(""));
     CHECK_TRUE(e.svc.dang_ky_lop("SV002", a));              // nguoi khac dang ky duoc
 
@@ -317,7 +317,7 @@ struct ContractEnv : Env {
         svc.duyet_lop("GS001", cls);
         ct = svc.tim_lop(cls)->getContractId();
     }
-    string status() { return svc.tim_hop_dong(ct)->getStatus(); }
+    string status() { return svc.tim_hop_dong(ct)->get_trang_thai(); }
 };
 }  // namespace
 
@@ -327,15 +327,15 @@ TEST(Svc_EndContract_RequestThenConfirm) {
     CHECK_TRUE(e.svc.con_hop_dong_mo("SV001"));
     CHECK_TRUE(e.svc.yeu_cau_ket_thuc("GS001", e.ct, "Chuyen cong tac", &err));
     CHECK_EQ(e.status(), string("EndRequested"));
-    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->getRequestedBy(), string("GS001"));
+    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->get_nguoi_yeu_cau(), string("GS001"));
     CHECK_TRUE(e.svc.con_hop_dong_mo("SV001"));             // chua ket thuc
 
     CHECK_FALSE(e.svc.dong_y_ket_thuc("GS001", e.ct, &err));   // tu dong y
     CHECK_TRUE(e.svc.dong_y_ket_thuc("SV001", e.ct, &err));
     CHECK_EQ(e.status(), string("Ended"));
-    CHECK_FALSE(e.svc.tim_hop_dong(e.ct)->getEndedOn().empty());
-    CHECK_EQ(e.svc.tim_lop(e.cls)->getStatus(), string("ENDED"));
-    CHECK_FALSE(e.svc.tim_hoc_vien("SV001")->getHasTutor());
+    CHECK_FALSE(e.svc.tim_hop_dong(e.ct)->get_ngay_da_ket_thuc().empty());
+    CHECK_EQ(e.svc.tim_lop(e.cls)->get_trang_thai(), string("ENDED"));
+    CHECK_FALSE(e.svc.tim_hoc_vien("SV001")->get_co_gia_su());
     CHECK_FALSE(e.svc.con_hop_dong_mo("SV001"));
     CHECK_FALSE(e.svc.con_hop_dong_mo("GS001"));
 
@@ -366,12 +366,12 @@ TEST(Svc_EndContract_CancelAndReject) {
     e.svc.yeu_cau_ket_thuc("SV001", e.ct, "Ly do", &err);
     CHECK_TRUE(e.svc.huy_yeu_cau_ket_thuc("SV001", e.ct, &err));
     CHECK_EQ(e.status(), string("Active"));
-    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->getRequestedBy(), string(""));
+    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->get_nguoi_yeu_cau(), string(""));
     // ben con lai tu choi
     e.svc.yeu_cau_ket_thuc("SV001", e.ct, "Ly do", &err);
     CHECK_TRUE(e.svc.huy_yeu_cau_ket_thuc("GS001", e.ct, &err));
     CHECK_EQ(e.status(), string("Active"));
-    CHECK_EQ(e.svc.tim_lop(e.cls)->getStatus(), string("ACTIVE"));
+    CHECK_EQ(e.svc.tim_lop(e.cls)->get_trang_thai(), string("ACTIVE"));
 }
 
 TEST(Svc_EndContract_Admin) {
@@ -379,7 +379,7 @@ TEST(Svc_EndContract_Admin) {
     string err;
     CHECK_TRUE(e.svc.admin_ket_thuc(e.ct, "", &err));
     CHECK_EQ(e.status(), string("Ended"));
-    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->getRequestedBy(), string("ADMIN"));
+    CHECK_EQ(e.svc.tim_hop_dong(e.ct)->get_nguoi_yeu_cau(), string("ADMIN"));
     CHECK_FALSE(e.svc.admin_ket_thuc(e.ct, "", &err));    // da ket thuc
     CHECK_FALSE(e.svc.admin_ket_thuc("HD999", "", &err));
 }
@@ -408,13 +408,13 @@ TEST(Admin_DeleteStudent_ReleasesPendingClass) {
     CHECK_TRUE(p.allowed);
     CHECK_EQ(p.releasedClasses.size(), (size_t)1);
     CHECK_EQ(p.deletedAccounts.size(), (size_t)1);
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("PENDING"));   // preview khong sua
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("PENDING"));   // preview khong sua
 
     string err;
     CHECK_TRUE(e.admin.xoa_hoc_vien("SV001", &err));
     CHECK_TRUE(e.svc.tim_hoc_vien("SV001") == nullptr);
     CHECK_TRUE(e.accounts.findByUsername("an") == nullptr);
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("AVAILABLE"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("AVAILABLE"));
     CHECK_EQ(e.svc.tim_lop(cls)->getStudentId(), string(""));
     CHECK_TRUE(e.accounts.findByUsername("vu") != nullptr);   // nguoi khac giu nguyen
 
@@ -438,7 +438,7 @@ TEST(Admin_Delete_BlockedByOpenContract) {
     // khong co gi thay doi
     CHECK_TRUE(e.svc.tim_hoc_vien("SV001") != nullptr);
     CHECK_TRUE(e.accounts.findByUsername("an") != nullptr);
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("ACTIVE"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("ACTIVE"));
 
     // yeu cau ket thuc chua duoc dong y van chan
     e.svc.yeu_cau_ket_thuc("SV001", ct, "Ly do");
@@ -451,7 +451,7 @@ TEST(Admin_Delete_BlockedByOpenContract) {
     CHECK_EQ(p.keptHistory, 1);
     CHECK_TRUE(e.admin.xoa_hoc_vien("SV001", &err));
     CHECK_TRUE(e.svc.tim_hop_dong(ct) != nullptr);
-    CHECK_EQ(e.svc.tim_lop(cls)->getStatus(), string("ENDED"));
+    CHECK_EQ(e.svc.tim_lop(cls)->get_trang_thai(), string("ENDED"));
 }
 
 TEST(Admin_DeleteTutor_RemovesOpenClassesKeepsHistory) {
