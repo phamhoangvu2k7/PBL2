@@ -55,6 +55,9 @@ private:
 
     void ket_thuc_hop_dong(Contract* contract);
 
+    // noi con tro Class / Contract toi doi tuong that sau khi nap file
+    void lien_ket_doi_tuong();
+
 public:
     //DI
     CenterService(StudentRepository& students, TutorRepository& tutors,

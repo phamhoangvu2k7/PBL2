@@ -50,7 +50,7 @@ TEST(Svc_OpenBookApproveFlow) {
     Env e;
     string cls = e.open("T2,T4 (18:00-20:00)");
     CHECK_EQ(cls, string("CL001"));
-    CHECK_EQ(e.svc.tim_lop(cls)->getSchedule(), string("T2,T4 (18:00-20:00)"));
+    CHECK_EQ(e.svc.tim_lop(cls)->getSchedule().chuoi_luu(), string("T2,T4 (18:00-20:00)"));
 
     string err;
     CHECK_TRUE(e.svc.dang_ky_lop("SV001", cls, &err));
@@ -492,4 +492,129 @@ TEST(Admin_Delete_InvalidCases) {
     CHECK_FALSE(e.admin.xoa_hoc_vien("SV001", &err));
     CHECK_TRUE(e.svc.tim_hoc_vien("SV001") != nullptr);
     CHECK_EQ(e.svc.ds_hoc_vien().size(), (size_t)2);
+}
+
+// ---------------- Lien ket doi tuong (con tro) ----------------
+
+TEST(Link_MoLop_SetsTutor) {
+    Env e;
+    string cls = e.open("T2 (18:00-20:00)");
+    Class* c = e.svc.tim_lop(cls);
+    CHECK_TRUE(c->getTutor() == e.svc.tim_gia_su("GS001"));
+    CHECK_TRUE(c->getStudent() == nullptr);
+    CHECK_TRUE(c->getContract() == nullptr);
+}
+
+TEST(Link_DuyetLop_SetsAllPointers) {
+    Env e;
+    string cls = e.open("T2 (18:00-20:00)");
+    CHECK_TRUE(e.svc.dang_ky_lop("SV001", cls));
+    Class* c = e.svc.tim_lop(cls);
+    CHECK_TRUE(c->getStudent() == e.svc.tim_hoc_vien("SV001"));
+    CHECK_EQ(c->getStudentId(), string("SV001"));
+
+    CHECK_TRUE(e.svc.duyet_lop("GS001", cls));
+    Contract* ct = c->getContract();
+    CHECK_TRUE(ct != nullptr);
+    CHECK_TRUE(ct == e.svc.tim_hop_dong(c->getContractId()));
+    CHECK_TRUE(ct->getStudent() == e.svc.tim_hoc_vien("SV001"));
+    CHECK_TRUE(ct->getTutor() == e.svc.tim_gia_su("GS001"));
+}
+
+TEST(Link_RutDangKyVaTuChoi_ClearsStudent) {
+    Env e;
+    string a = e.open("T2 (18:00-20:00)");
+    string b = e.open("T3 (18:00-20:00)");
+    e.svc.dang_ky_lop("SV001", a);
+    e.svc.dang_ky_lop("SV002", b);
+
+    CHECK_TRUE(e.svc.rut_dang_ky("SV001", a));
+    CHECK_TRUE(e.svc.tim_lop(a)->getStudent() == nullptr);
+    CHECK_EQ(e.svc.tim_lop(a)->getStudentId(), string(""));
+
+    CHECK_TRUE(e.svc.tu_choi_lop("GS001", b));
+    CHECK_TRUE(e.svc.tim_lop(b)->getStudent() == nullptr);
+    CHECK_EQ(e.svc.tim_lop(b)->getStudentId(), string(""));
+    CHECK_TRUE(e.svc.tim_lop(b)->getTutor() != nullptr);   // gia su van giu
+}
+
+TEST(Link_AfterLoad_PointersResolved) {
+    string fs = tempPath("lk_students"), ft = tempPath("lk_tutors"), fc = tempPath("lk_classes"), fk = tempPath("lk_contracts");
+    {
+        StudentRepository s(fs); TutorRepository t(ft); ClassRepository c(fc); ContractRepository k(fk);
+        CenterService svc(s, t, c, k);
+        IdGenerator::reset();
+        tao_du_lieu_mau(svc);
+        CHECK_TRUE(svc.dang_ky_lop("SV001", "CL001"));
+        CHECK_TRUE(svc.duyet_lop("GS001", "CL001"));
+    }
+    IdGenerator::reset();
+    StudentRepository s(fs); TutorRepository t(ft); ClassRepository c(fc); ContractRepository k(fk);
+    CenterService svc(s, t, c, k);
+    CHECK_TRUE(svc.nap_du_lieu());
+
+    Class* cls = svc.tim_lop("CL001");
+    CHECK_TRUE(cls->getStudent() == svc.tim_hoc_vien("SV001"));
+    CHECK_TRUE(cls->getTutor() == svc.tim_gia_su("GS001"));
+    CHECK_TRUE(cls->getContract() == svc.tim_hop_dong(cls->getContractId()));
+    Contract* ct = cls->getContract();
+    CHECK_TRUE(ct != nullptr);
+    CHECK_TRUE(ct->getStudent() == svc.tim_hoc_vien("SV001"));
+    CHECK_TRUE(ct->getTutor() == svc.tim_gia_su("GS001"));
+
+    // lop chua co hoc vien: chi co gia su
+    CHECK_TRUE(svc.tim_lop("CL002")->getStudent() == nullptr);
+    CHECK_TRUE(svc.tim_lop("CL002")->getTutor() != nullptr);
+    remove(fs.c_str()); remove(ft.c_str()); remove(fc.c_str()); remove(fk.c_str());
+}
+
+TEST(Link_MissingPerson_PointerNullIdKept) {
+    string fs = tempPath("lk2_students"), ft = tempPath("lk2_tutors"), fc = tempPath("lk2_classes"), fk = tempPath("lk2_contracts");
+    {
+        StudentRepository s(fs); TutorRepository t(ft); ClassRepository c(fc); ContractRepository k(fk);
+        CenterService svc(s, t, c, k);
+        IdGenerator::reset();
+        tao_du_lieu_mau(svc);
+        CHECK_TRUE(svc.dang_ky_lop("SV001", "CL001"));
+        CHECK_TRUE(svc.duyet_lop("GS001", "CL001"));
+    }
+    // nap lai nhung kho hoc vien rong -> SV001 khong ton tai
+    IdGenerator::reset();
+    string empty = tempPath("lk2_empty_students");
+    StudentRepository s(empty); TutorRepository t(ft); ClassRepository c(fc); ContractRepository k(fk);
+    CenterService svc(s, t, c, k);
+    svc.nap_du_lieu();
+
+    Class* cls = svc.tim_lop("CL001");
+    CHECK_TRUE(cls->getStudent() == nullptr);
+    CHECK_EQ(cls->getStudentId(), string("SV001"));
+    CHECK_TRUE(cls->getContract()->getStudent() == nullptr);
+    CHECK_EQ(cls->getContract()->getStudentId(), string("SV001"));
+    CHECK_TRUE(cls->getTutor() != nullptr);
+    remove(fs.c_str()); remove(ft.c_str()); remove(fc.c_str()); remove(fk.c_str()); remove(empty.c_str());
+}
+
+TEST(Link_DeletePerson_UnlinksKeepsId) {
+    AdminEnv e;
+    string cls = e.open("T2 (18:00-20:00)");
+    e.svc.dang_ky_lop("SV001", cls);
+    e.svc.duyet_lop("GS001", cls);
+    string ctId = e.svc.tim_lop(cls)->getContractId();
+    CHECK_TRUE(e.svc.admin_ket_thuc(ctId, ""));
+
+    string err;
+    CHECK_TRUE(e.admin.xoa_hoc_vien("SV001", &err));
+    Class* c = e.svc.tim_lop(cls);
+    Contract* ct = e.svc.tim_hop_dong(ctId);
+    CHECK_TRUE(c->getStudent() == nullptr);
+    CHECK_EQ(c->getStudentId(), string("SV001"));          // lich su van biet cua ai
+    CHECK_TRUE(ct->getStudent() == nullptr);
+    CHECK_EQ(ct->getStudentId(), string("SV001"));
+    CHECK_TRUE(ct->getTutor() == e.svc.tim_gia_su("GS001")); // ben con lai khong doi
+
+    CHECK_TRUE(e.admin.xoa_gia_su("GS001", &err));
+    CHECK_TRUE(c->getTutor() == nullptr);
+    CHECK_EQ(c->getTutorId(), string("GS001"));
+    CHECK_TRUE(ct->getTutor() == nullptr);
+    CHECK_EQ(ct->getTutorId(), string("GS001"));
 }

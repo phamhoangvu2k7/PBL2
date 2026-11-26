@@ -5,6 +5,9 @@
 #include <string>
 using namespace std;
 
+class Student;
+class Tutor;
+
 class Contract {
 protected:
     string contractId;
@@ -15,9 +18,13 @@ protected:
     string subjects;
     string status;
     // ket thuc hop dong
-    string requestedBy;  // ma nguoi yeu cau ket thuc
+    string requestedBy; 
     string endReason;
-    string endedOn;      // ngay ket thuc thuc te
+    string endedOn;     
+
+    //lien ket
+    Student* student;
+    Tutor* tutor;
 
 public:
     Contract();
@@ -37,6 +44,9 @@ public:
     string getEndReason() const;
     string getEndedOn() const;
 
+    Student* getStudent() const;
+    Tutor* getTutor() const;
+
     void setContractId(const string& id);
     void setTutorId(const string& id);
     void setStudentId(const string& id);
@@ -47,6 +57,12 @@ public:
     void setRequestedBy(const string& personId);
     void setEndReason(const string& reason);
     void setEndedOn(const string& date);
+
+    // gan con tro, co doi tuong thi cap nhat luon ID
+    void setStudent(Student* s);
+    void setTutor(Tutor* t);
+    void unlinkStudent();   // nguoi bi xoa: bo con tro, giu ID lich su
+    void unlinkTutor();
 
     virtual void display() const;
 };

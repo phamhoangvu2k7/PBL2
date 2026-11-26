@@ -6,6 +6,10 @@
 #include "Schedule.h"
 using namespace std;
 
+class Student;
+class Tutor;
+class Contract;
+
 class Class {
 private:
     string classId;
@@ -13,11 +17,15 @@ private:
     string studentId;
     string tutorId;
     string subject;
-    Schedule schedule;  // lich da phan tich, doc / ghi tep bang chuoi_luu / doc_lich
+    Schedule schedule;
     string startDate;
     string endDate;
     string status;
     double tuitionFee;
+
+    Student* student;
+    Tutor* tutor;
+    Contract* contract;
 
 public:
     Class();
@@ -37,6 +45,10 @@ public:
     string getStatus() const;
     double getTuitionFee() const;
 
+    Student* getStudent() const;
+    Tutor* getTutor() const;
+    Contract* getContract() const;
+
     void setClassId(const string& id);
     void setContractId(const string& id);
     void setStudentId(const string& id);
@@ -47,6 +59,15 @@ public:
     void setEndDate(const string& end);
     void setStatus(const string& st);
     void setTuitionFee(double fee);
+
+    // gan con tro, co doi tuong thi cap nhat luon ID
+    void setStudent(Student* s);
+    void setTutor(Tutor* t);
+    void setContract(Contract* c);
+
+    void removeStudent();   // hoc vien roi lop: bo ca con tro lan ID
+    void unlinkStudent();   // hoc vien bi xoa: bo con tro, giu ID lich su
+    void unlinkTutor();
 
     void display() const;
 };

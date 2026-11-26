@@ -987,7 +987,7 @@ void MainWindow::onSearchAvailableClasses() {
                 availableClassesTable->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(c->getSchedule().chuoi_hien_thi())));
                 availableClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->getTuitionFee())));
                 availableClassesTable->setItem(row, 4, UiHelper::o_bang(UiHelper::sang_qstring(c->getTutorId())));
-                Tutor* t = service.tim_gia_su(c->getTutorId());
+                Tutor* t = c->getTutor();
                 availableClassesTable->setItem(row, 5, UiHelper::o_link_gia_su(t ? UiHelper::sang_qstring(t->getFullName()) : "N/A", c->getTutorId()));
                 availableClassesTable->setItem(row, 6, UiHelper::o_bang("AVAILABLE"));
                 row++;
@@ -1306,7 +1306,7 @@ void MainWindow::refreshPendingRequests() {
     int row = 0;
     for (Class* c : service.ds_lop()) {
         if (c->getTutorId() == tutorId && c->getStatus() == "PENDING") {
-            Student* s = service.tim_hoc_vien(c->getStudentId());
+            Student* s = c->getStudent();
             pendingRequestsTable->insertRow(row);
             pendingRequestsTable->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(c->getClassId())));
             pendingRequestsTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->getSubject())));
@@ -1352,8 +1352,8 @@ void MainWindow::refreshMyClasses() {
             myClassesTable->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(c->getSchedule().chuoi_hien_thi())));
             myClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->getTuitionFee())));
 
-            Tutor* t = service.tim_gia_su(c->getTutorId());
-            Student* s = service.tim_hoc_vien(c->getStudentId());
+            Tutor* t = c->getTutor();
+            Student* s = c->getStudent();
             QString tutorName   = t ? UiHelper::sang_qstring(t->getFullName()) : UiHelper::sang_qstring(c->getTutorId()) + " (da xoa)";
             QString studentName = c->getStudentId().empty() ? QString("(chua co hoc vien)")
                                 : (s ? UiHelper::sang_qstring(s->getFullName()) : UiHelper::sang_qstring(c->getStudentId()) + " (da xoa)");

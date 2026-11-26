@@ -13,7 +13,22 @@ bool CenterService::nap_du_lieu() {
     found = tutorRepo.load() || found;
     found = classRepo.load() || found;
     found = contractRepo.load() || found;
+    lien_ket_doi_tuong();
     return found;
+}
+
+// file chi luu ID -> sau khi nap 4 kho, doi ID thanh con tro toi doi tuong
+// khong tim thay (nguoi da bi xoa) -> con tro nullptr, ID van giu
+void CenterService::lien_ket_doi_tuong() {
+    for (Class* c : classRepo.toVector()) {
+        c->setStudent(studentRepo.findById(c->getStudentId()));
+        c->setTutor(tutorRepo.findById(c->getTutorId()));
+        c->setContract(contractRepo.findById(c->getContractId()));
+    }
+    for (Contract* ct : contractRepo.toVector()) {
+        ct->setStudent(studentRepo.findById(ct->getStudentId()));
+        ct->setTutor(tutorRepo.findById(ct->getTutorId()));
+    }
 }
 
 namespace {
@@ -247,7 +262,8 @@ bool CenterService::mo_lop(const string& tutorId, const string& subject,
                                    const string& schedule, double tuitionFee,
                                    const string& startDate, const string& endDate,
                                    string* outClassId, string* outError) {
-    if (tutorRepo.findById(tutorId) == nullptr) {
+    Tutor* tutor = tutorRepo.findById(tutorId);
+    if (tutor == nullptr) {
         StringUtils::gan(outError, "Khong tim thay Gia su co ma " + tutorId + "!");
         return false;
     }
@@ -297,6 +313,7 @@ bool CenterService::mo_lop(const string& tutorId, const string& subject,
 
     Class* newClass = new Class(classId, "", "", tutorId, subject, parsed,
                                 startDate, endDate, "AVAILABLE", tuitionFee);
+    newClass->setTutor(tutor);
     classRepo.add(newClass);
 
     cout << "[Thanh Cong] Gia su " << tutorId << " da mo thanh cong ca hoc "
@@ -308,7 +325,8 @@ bool CenterService::mo_lop(const string& tutorId, const string& subject,
 
 bool CenterService::dang_ky_lop(const string& studentId, const string& classId,
                                      string* outError) {
-    if (studentRepo.findById(studentId) == nullptr) {
+    Student* student = studentRepo.findById(studentId);
+    if (student == nullptr) {
         StringUtils::gan(outError, "Khong tim thay Hoc vien " + studentId + "!");
         return false;
     }
@@ -334,7 +352,7 @@ bool CenterService::dang_ky_lop(const string& studentId, const string& classId,
     }
 
     // chuyen PENDING va gan hoc vien
-    cls->setStudentId(studentId);
+    cls->setStudent(student);
     cls->setStatus("PENDING");
 
     cout << "[Thanh Cong] Hoc vien " << studentId << " da dang ky ca hoc " << classId 
@@ -367,14 +385,16 @@ bool CenterService::duyet_lop(const string& tutorId, const string& classId) {
     Contract* newContract = new Contract(contractId, tutorId, cls->getStudentId(),
                                         cls->getStartDate(), cls->getEndDate(),
                                         cls->getSubject(), "Active");
+    newContract->setStudent(cls->getStudent());
+    newContract->setTutor(cls->getTutor());
     contractRepo.add(newContract);
 
     // kich hoat lop
-    cls->setContractId(contractId);
+    cls->setContract(newContract);
     cls->setStatus("ACTIVE");
 
     // danh dau hoc vien da co gia su
-    Student* st = tim_hoc_vien(cls->getStudentId());
+    Student* st = cls->getStudent();
     if (st != nullptr) {
         st->setHasTutor(true);
         studentRepo.update(st);
@@ -404,7 +424,7 @@ bool CenterService::tu_choi_lop(const string& tutorId, const string& classId) {
     }
 
     // bo hoc vien, mo lai ca
-    cls->setStudentId("");
+    cls->removeStudent();
     cls->setStatus("AVAILABLE");
 
     cout << "[Thong Bao] Gia su da tu choi yeu cau. Ca hoc " << classId
@@ -449,7 +469,7 @@ bool CenterService::rut_dang_ky(const string& studentId, const string& classId, 
         return false;
     }
     // tra lop ve trong cho nguoi khac
-    cls->setStudentId("");
+    cls->removeStudent();
     cls->setStatus("AVAILABLE");
     classRepo.update(cls);
     cout << "[Thong Bao] Hoc vien " << studentId << " da rut dang ky lop " << classId << "\n";
@@ -500,7 +520,7 @@ void CenterService::ket_thuc_hop_dong(Contract* ct) {
         }
     }
 
-    Student* st = tim_hoc_vien(ct->getStudentId());
+    Student* st = ct->getStudent();
     if (st != nullptr) {
         st->setHasTutor(con_hop_dong_mo(st->getId()));
         studentRepo.update(st);
@@ -629,7 +649,7 @@ DeleteImpact CenterService::xem_truoc_xoa_gs(const string& id) const {
 void CenterService::tra_lop_cua_hv(const string& id) {
     for (const string& classId : xem_truoc_xoa_hv(id).releasedClasses) {
         Class* c = classRepo.findById(classId);
-        c->setStudentId("");
+        c->removeStudent();
         c->setStatus("AVAILABLE");
         classRepo.update(c);
     }
@@ -639,12 +659,30 @@ void CenterService::xoa_lop_mo_cua_gs(const string& id) {
     for (const string& classId : xem_truoc_xoa_gs(id).deletedClasses) classRepo.remove(classId);
 }
 
+// truoc khi delete phai go moi con tro dang tro toi nguoi nay (tranh con tro treo),
+// ID van giu lai de hop dong lich su biet cua ai
 bool CenterService::xoa_ho_so_hv(const string& id) {
     if (con_hop_dong_mo(id)) return false;
+    Student* st = studentRepo.findById(id);
+    if (st == nullptr) return false;
+    for (Class* c : classRepo.toVector()) {
+        if (c->getStudent() == st) c->unlinkStudent();
+    }
+    for (Contract* ct : contractRepo.toVector()) {
+        if (ct->getStudent() == st) ct->unlinkStudent();
+    }
     return studentRepo.remove(id);
 }
 
 bool CenterService::xoa_ho_so_gs(const string& id) {
     if (con_hop_dong_mo(id)) return false;
+    Tutor* tu = tutorRepo.findById(id);
+    if (tu == nullptr) return false;
+    for (Class* c : classRepo.toVector()) {
+        if (c->getTutor() == tu) c->unlinkTutor();
+    }
+    for (Contract* ct : contractRepo.toVector()) {
+        if (ct->getTutor() == tu) ct->unlinkTutor();
+    }
     return tutorRepo.remove(id);
 }

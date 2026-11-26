@@ -310,3 +310,26 @@ TEST(Repo_Load_DoesNotReuseIdsOfDeletedPeople) {
     CHECK_EQ(IdGenerator::generateStudentId(), string("SV006"));
     CHECK_EQ(IdGenerator::generateTutorId(), string("GS008"));
 }
+
+TEST(Repo_Class_ScheduleParsedOnLoad) {
+    TempFile f("class4");
+    {
+        ofstream out(f.path);
+        out << "CL001|||GS001|Toan|T2,T4 (18:00-20:00)|||AVAILABLE|1000\n";
+        out << "CL002|||GS001|Ly|lich sai|||AVAILABLE|1000\n";   // lich sai -> bo dong
+    }
+    ClassRepository repo(f.path);
+    CHECK_TRUE(repo.load());
+    CHECK_EQ(repo.size(), 1);
+    CHECK_TRUE(repo.findById("CL002") == nullptr);
+    Class* c = repo.findById("CL001");
+    CHECK_TRUE(c != nullptr);
+    if (c) {
+        CHECK_EQ(c->getSchedule().so_khung(), 1);
+        CHECK_EQ(c->getSchedule().chuoi_hien_thi(), string("Thu 2, Thu 4: 18:00 - 20:00"));
+        repo.update(c);   // ghi lai dung dinh dang cu
+    }
+    ClassRepository again(f.path);
+    again.load();
+    CHECK_EQ(again.findById("CL001")->getSchedule().chuoi_luu(), string("T2,T4 (18:00-20:00)"));
+}
