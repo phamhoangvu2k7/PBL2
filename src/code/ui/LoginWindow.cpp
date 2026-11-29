@@ -248,7 +248,6 @@ void LoginWindow::applyStyles() {
         QDialog, QWidget {
             background-color: #ffffff;
             color: #1f2937;
-            font-family: 'Segoe UI', Arial, sans-serif;
             font-size: 14px;
         }
         QLabel#titleLabel {
