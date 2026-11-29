@@ -4,6 +4,12 @@ cmake -S . -B build -G Ninja
 cmake --build build
 .\build\pbl2_gui.exe
 
+--MAC
+cmake -S . -B build -G Ninja
+cmake --build build
+./build/pbl2_gui
+
+
 Tai khoan mac dinh: admin / admin123
 
 
@@ -26,4 +32,7 @@ SERVICE
 DI
 Khơi tại đối tượng
 -giải quyết sự tăng lên của các class
+-Dùng chung 
+
+
 
