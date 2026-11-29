@@ -17,6 +17,8 @@
 #include <QStatusBar>
 #include <QMenuBar>
 #include <QToolBar>
+#include <QTabBar>
+#include <QFont>
 #include <QAction>
 #include <QInputDialog>
 #include <QColor>
@@ -62,10 +64,18 @@ void MainWindow::setupUi() {
     // tao du cac tab, applyRolePermissions se bo tab khong can
     tabWidget = new QTabWidget(this);
     tabWidget->addTab(createUsersTab(),    "Quan Ly Nguoi Dung");
-    tabWidget->addTab(createBookingTab(),  "Tim Kiem & Dang Ky");
-    tabWidget->addTab(createTutorTab(),    "Gia Su & Phe Duyet");
-    tabWidget->addTab(createOverviewTab(), "Lop Cua Toi & Hop Dong");
+    tabWidget->addTab(createBookingTab(),  "Tim Kiem && Dang Ky");
+    tabWidget->addTab(createTutorTab(),    "Gia Su && Phe Duyet");
+    tabWidget->addTab(createOverviewTab(), "Lop Cua Toi && Hop Dong");
     tabWidget->addTab(createProfileTab(),  "Ho So Ca Nhan");
+#ifdef Q_OS_MACOS
+    tabWidget->tabBar()->setElideMode(Qt::ElideNone);
+    tabWidget->tabBar()->setExpanding(false);
+    QFont tabFont = tabWidget->tabBar()->font();
+    tabFont.setPixelSize(13);
+    tabFont.setWeight(QFont::DemiBold);
+    tabWidget->tabBar()->setFont(tabFont);
+#endif
 
     setCentralWidget(tabWidget);
 
@@ -103,7 +113,6 @@ void MainWindow::applyStyles() {
     QString qss = R"(
         QMainWindow {
             background-color: #f8fafc;
-            font-family: 'Segoe UI', Arial, sans-serif;
             font-size: 13px;
         }
         QToolBar {
@@ -231,6 +240,9 @@ void MainWindow::applyStyles() {
             border-top: 1px solid #e2e8f0;
         }
     )";
+#ifdef Q_OS_MACOS
+    qss.prepend("QTabWidget::tab-bar { alignment: left; }\n");
+#endif
     qApp->setStyleSheet(qss);
 }
 
@@ -496,7 +508,7 @@ QWidget* MainWindow::createTutorTab() {
 
     QHBoxLayout* hActions = new QHBoxLayout();
     hActions->setSpacing(10);
-    QPushButton* btnApprove = new QPushButton("Phe Duyet (Kich Hoat Lop & Tao Hop Dong)");
+    QPushButton* btnApprove = new QPushButton("Phe Duyet (Kich Hoat Lop && Tao Hop Dong)");
     btnApprove->setObjectName("btnSuccess");
     QPushButton* btnReject  = new QPushButton("Tu Choi (Mo Lai Khung Gio)");
     btnReject->setObjectName("btnDanger");

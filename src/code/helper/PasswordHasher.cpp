@@ -1,7 +1,8 @@
 #include "../../include/helper/PasswordHasher.h"
+#include <cstdint>
 
 string PasswordHasher::hash(const string& plaintext) {
-    unsigned long h = 5381;
+    uint32_t h = 5381;
     for (unsigned char c : plaintext) {
         h = ((h << 5) + h) + c;
     }
