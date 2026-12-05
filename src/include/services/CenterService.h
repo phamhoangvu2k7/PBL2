@@ -115,10 +115,10 @@ public:
     bool xoa_ho_so_gs(const string& id);
 
     // 8. getter cho GUI
-    vector<Student*> ds_hoc_vien() const { return studentRepo.toVector(); }
-    vector<Tutor*> ds_gia_su() const { return tutorRepo.toVector(); }
-    vector<Class*> ds_lop() const { return classRepo.toVector(); }
-    vector<Contract*> ds_hop_dong() const { return contractRepo.toVector(); }
+    const DoublyLinkedList<Student*>& ds_hoc_vien() const { return studentRepo.getAll(); }
+    const DoublyLinkedList<Tutor*>& ds_gia_su() const { return tutorRepo.getAll(); }
+    const DoublyLinkedList<Class*>& ds_lop() const { return classRepo.getAll(); }
+    const DoublyLinkedList<Contract*>& ds_hop_dong() const { return contractRepo.getAll(); }
 };
 
 #endif

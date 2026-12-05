@@ -5,6 +5,7 @@
 #include "../../include/services/AdminService.h"
 #include "../../include/helper/Validator.h"
 #include "../../include/helper/UiHelper.h"
+#include "../../include/dsa/DoublyLinkedList.h"
 #include <QApplication>
 #include <QGroupBox>
 #include <QFormLayout>
@@ -868,17 +869,23 @@ void MainWindow::populateActorCombos() {
     QSignalBlocker b2(tutorActorCombo);
 
     bookingStudentCombo->clear();
-    for (Student* st : service.ds_hoc_vien()) {
+    Node<Student*>* stCur = service.ds_hoc_vien().getHead();
+    while (stCur != nullptr) {
+        Student* st = stCur->data;
         bookingStudentCombo->addItem(UiHelper::ten_kem_ma(st->get_ho_ten(), st->getId()),
                                      UiHelper::sang_qstring(st->getId()));
+        stCur = stCur->next;
     }
     int si = bookingStudentCombo->findData(prevStudent);
     if (si >= 0) bookingStudentCombo->setCurrentIndex(si);
 
     tutorActorCombo->clear();
-    for (Tutor* tu : service.ds_gia_su()) {
+    Node<Tutor*>* tuCur = service.ds_gia_su().getHead();
+    while (tuCur != nullptr) {
+        Tutor* tu = tuCur->data;
         tutorActorCombo->addItem(UiHelper::ten_kem_ma(tu->get_ho_ten(), tu->getId()),
                                  UiHelper::sang_qstring(tu->getId()));
+        tuCur = tuCur->next;
     }
     int ti = tutorActorCombo->findData(prevTutor);
     if (ti >= 0) tutorActorCombo->setCurrentIndex(ti);
@@ -960,7 +967,9 @@ void MainWindow::onSearchAvailableClasses() {
 
     int row = 0;
 
-    for (Class* c : service.ds_lop()) {
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         if (c->get_trang_thai() == "AVAILABLE") {
             QString cSub = UiHelper::sang_qstring(c->get_mon_hoc()).toLower();
             if (subKey.isEmpty() || cSub.contains(subKey)) {
@@ -976,6 +985,7 @@ void MainWindow::onSearchAvailableClasses() {
                 row++;
             }
         }
+        cur = cur->next;
     }
     availableClassesTable->resizeRowsToContents();
 }
@@ -1280,7 +1290,9 @@ void MainWindow::refreshPendingRequests() {
     if (tutorId.empty()) return;
 
     int row = 0;
-    for (Class* c : service.ds_lop()) {
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         if (c->getTutorId() == tutorId && c->get_trang_thai() == "PENDING") {
             Student* s = service.tim_hoc_vien(c->getStudentId());
             pendingRequestsTable->insertRow(row);
@@ -1293,6 +1305,7 @@ void MainWindow::refreshPendingRequests() {
             pendingRequestsTable->setItem(row, 6, UiHelper::o_bang("PENDING"));
             row++;
         }
+        cur = cur->next;
     }
     pendingRequestsTable->resizeRowsToContents();
 }
@@ -1315,7 +1328,9 @@ void MainWindow::refreshMyClasses() {
 
     string me = m_currentPersonId.toStdString();
     int row = 0;
-    for (Class* c : service.ds_lop()) {
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         bool match = isAdmin ||
             (isStudent && c->getStudentId() == me && c->get_trang_thai() != "AVAILABLE") ||
             (isTutor   && c->getTutorId()   == me);
@@ -1342,6 +1357,7 @@ void MainWindow::refreshMyClasses() {
             myClassesTable->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(c->getContractId())));
             row++;
         }
+        cur = cur->next;
     }
     myClassesTable->resizeRowsToContents();
     updateClassActions();
@@ -1359,7 +1375,9 @@ void MainWindow::refreshContracts() {
 
     string me = m_currentPersonId.toStdString();
     int row = 0;
-    for (Contract* ct : service.ds_hop_dong()) {
+    Node<Contract*>* cur = service.ds_hop_dong().getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool match = isAdmin ||
             (isStudent && ct->getStudentId() == me) ||
             (isTutor   && ct->getTutorId()   == me);
@@ -1386,6 +1404,7 @@ void MainWindow::refreshContracts() {
             }
             row++;
         }
+        cur = cur->next;
     }
     updateContractActions();
 }
@@ -1395,7 +1414,9 @@ void MainWindow::refreshAllTables() {
 
     studentTableWidget->setRowCount(0);
     int sRow = 0;
-    for (Student* s : service.ds_hoc_vien()) {
+    Node<Student*>* stCur = service.ds_hoc_vien().getHead();
+    while (stCur != nullptr) {
+        Student* s = stCur->data;
         studentTableWidget->insertRow(sRow);
         studentTableWidget->setItem(sRow, 0, UiHelper::o_bang(UiHelper::sang_qstring(s->getId())));
         studentTableWidget->setItem(sRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(s->get_ho_ten())));
@@ -1408,11 +1429,14 @@ void MainWindow::refreshAllTables() {
         studentTableWidget->setItem(sRow, 8, UiHelper::o_bang(UiHelper::sang_qstring(s->get_mon_hoc())));
         studentTableWidget->setItem(sRow, 9, UiHelper::o_bang(QString::number(s->get_ngan_sach(), 'f', 0)));
         sRow++;
+        stCur = stCur->next;
     }
 
     tutorTableWidget->setRowCount(0);
     int tRow = 0;
-    for (Tutor* t : service.ds_gia_su()) {
+    Node<Tutor*>* tuCur = service.ds_gia_su().getHead();
+    while (tuCur != nullptr) {
+        Tutor* t = tuCur->data;
         tutorTableWidget->insertRow(tRow);
         tutorTableWidget->setItem(tRow, 0, UiHelper::o_bang(UiHelper::sang_qstring(t->getId())));
         tutorTableWidget->setItem(tRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(t->get_ho_ten())));
@@ -1426,6 +1450,7 @@ void MainWindow::refreshAllTables() {
         tutorTableWidget->setItem(tRow, 9, UiHelper::o_bang(QString::number(t->get_so_nam_kn()) + " nam"));
         tutorTableWidget->setItem(tRow, 10, UiHelper::o_bang(UiHelper::sang_qstring(t->get_thanh_tich()).replace('\n', ' ')));
         tRow++;
+        tuCur = tuCur->next;
     }
 
     onSearchAvailableClasses();

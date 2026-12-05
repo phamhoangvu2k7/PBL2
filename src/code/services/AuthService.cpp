@@ -135,8 +135,11 @@ bool AuthService::username_ton_tai(const string& username) const {
 
 vector<string> AuthService::tai_khoan_cua(const string& personId) const {
     vector<string> names;
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
         if (!personId.empty() && a->getPersonId() == personId) names.push_back(a->getUsername());
+        cur = cur->next;
     }
     return names;
 }
@@ -145,7 +148,10 @@ bool AuthService::co_the_xoa_tai_khoan(const string& personId, string* outError)
     if (personId.empty() || personId == "ADMIN") {
         return bao_loi(outError, "Khong the xoa tai khoan Admin!");
     }
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
+        cur = cur->next;
         if (a->getPersonId() != personId) continue;
         if (a->get_vai_tro() == "Admin") return bao_loi(outError, "Khong the xoa tai khoan Admin!");
         if (a == currentUser) return bao_loi(outError, "Khong the xoa tai khoan dang dang nhap!");
@@ -156,7 +162,10 @@ bool AuthService::co_the_xoa_tai_khoan(const string& personId, string* outError)
 bool AuthService::xoa_tai_khoan_cua(const string& personId, string* outError) {
     // kiem tra het truoc, bi chan thi chua xoa gi
     if (!co_the_xoa_tai_khoan(personId, outError)) return false;
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
+        cur = cur->next;
         if (a->getPersonId() == personId) accountRepo.remove(a->getAccountId());
     }
     return true;

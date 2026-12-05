@@ -41,7 +41,7 @@ public:
 
     bool luu_file() const { return accountRepo.save(); }
 
-    vector<Account*> ds_tai_khoan() const { return accountRepo.toVector(); }
+    const DoublyLinkedList<Account*>& ds_tai_khoan() const { return accountRepo.getAll(); }
 };
 
 #endif

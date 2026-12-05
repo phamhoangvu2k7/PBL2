@@ -3,7 +3,9 @@
 int dong_bo_ho_so(AuthService& auth, CenterService& center, int* outFailed) {
     int created = 0;
     int failed = 0;
-    for (Account* a : auth.ds_tai_khoan()) {
+    Node<Account*>* cur = auth.ds_tai_khoan().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
         const string& role = a->get_vai_tro();
         if (role == "Student" || role == "Tutor") {
             const string& id = a->getPersonId();
@@ -17,6 +19,7 @@ int dong_bo_ho_so(AuthService& auth, CenterService& center, int* outFailed) {
                 else failed++;
             }
         }
+        cur = cur->next;
     }
     if (outFailed != nullptr) *outFailed = failed;
     return created;

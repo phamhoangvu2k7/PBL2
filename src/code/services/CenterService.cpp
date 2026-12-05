@@ -474,11 +474,14 @@ void CenterService::ket_thuc_hop_dong(Contract* ct) {
     contractRepo.update(ct);
 
     // lop cua hop dong: luu lich su, giai phong lich
-    for (Class* c : classRepo.toVector()) {
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         if (c->getContractId() == ct->getContractId() && c->get_trang_thai() == "ACTIVE") {
             c->set_trang_thai("ENDED");
             classRepo.update(c);
         }
+        cur = cur->next;
     }
 
     Student* st = tim_hoc_vien(ct->getStudentId());
@@ -546,9 +549,12 @@ bool CenterService::admin_ket_thuc(const string& contractId, const string& reaso
 }
 
 bool CenterService::con_hop_dong_mo(const string& personId) const {
-    for (Contract* ct : contractRepo.toVector()) {
+    Node<Contract*>* cur = contractRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool party = ct->getTutorId() == personId || ct->getStudentId() == personId;
         if (party && (ct->get_trang_thai() == "Active" || ct->get_trang_thai() == "EndRequested")) return true;
+        cur = cur->next;
     }
     return false;
 }
@@ -558,11 +564,14 @@ bool CenterService::con_hop_dong_mo(const string& personId) const {
 namespace {
 
 // dem hop dong da ket thuc cua 1 nguoi
-int dem_hop_dong_da_ket_thuc(const vector<Contract*>& contracts, const string& personId) {
+int dem_hop_dong_da_ket_thuc(const DoublyLinkedList<Contract*>& contracts, const string& personId) {
     int n = 0;
-    for (Contract* ct : contracts) {
+    Node<Contract*>* cur = contracts.getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool party = ct->getTutorId() == personId || ct->getStudentId() == personId;
         if (party && ct->get_trang_thai() == "Ended") n++;
+        cur = cur->next;
     }
     return n;
 }
@@ -579,10 +588,13 @@ AnhHuongXoa CenterService::xem_truoc_xoa_hv(const string& id) const {
         impact.ly_do = "Hoc vien " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
         return impact;
     }
-    for (Class* c : classRepo.toVector()) {
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         if (c->getStudentId() == id && c->get_trang_thai() == "PENDING") impact.lop_tra_lai.push_back(c->getClassId());
+        cur = cur->next;
     }
-    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.toVector(), id);
+    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.getAll(), id);
     impact.cho_phep = true;
     return impact;
 }
@@ -597,11 +609,14 @@ AnhHuongXoa CenterService::xem_truoc_xoa_gs(const string& id) const {
         impact.ly_do = "Gia su " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
         return impact;
     }
-    for (Class* c : classRepo.toVector()) {
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         bool open = c->get_trang_thai() == "AVAILABLE" || c->get_trang_thai() == "PENDING";
         if (c->getTutorId() == id && open) impact.lop_bi_xoa.push_back(c->getClassId());
+        cur = cur->next;
     }
-    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.toVector(), id);
+    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.getAll(), id);
     impact.cho_phep = true;
     return impact;
 }
