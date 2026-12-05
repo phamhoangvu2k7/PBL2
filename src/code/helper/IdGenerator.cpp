@@ -1,6 +1,4 @@
 #include "../../include/helper/IdGenerator.h"
-#include <sstream>
-#include <iomanip>
 
 // bat dau tu 1
 int IdGenerator::nextStudentId  = 1;
@@ -11,9 +9,11 @@ int IdGenerator::nextAccountId  = 1;
 
 // them so 0 ben trai
 string IdGenerator::them_so_0(int number, int width) {
-    ostringstream oss;
-    oss << setfill('0') << setw(width) << number;
-    return oss.str();
+    string s = to_string(number);
+    while ((int)s.size() < width) {
+        s = "0" + s;
+    }
+    return s;
 }
 
 string IdGenerator::generateStudentId() {
@@ -44,12 +44,12 @@ void IdGenerator::reset() {
     nextAccountId  = 1;
 }
 
-// dong bo bo dem sau khi nap file de khong trung ma
-void IdGenerator::dong_bo_ma(const string& existingId) {
-    if (existingId.length() < 3) return;
+// dong bo bo dem sau khi nap file
+void IdGenerator::dong_bo_ma(const string& Id) {
+    if (Id.length() < 3) return;
 
-    string prefix = existingId.substr(0, 2);
-    string numStr = existingId.substr(2);
+    string prefix = Id.substr(0, 2);
+    string numStr = Id.substr(2);
 
     if (numStr.length() > 9) return;
     for (char c : numStr) {

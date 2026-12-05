@@ -23,7 +23,6 @@ private:
 
     QStackedWidget* stackedWidget;
 
-    // trang dang nhap
     QLineEdit*   loginUsernameInput;
     QLineEdit*   loginPasswordInput;
     QLabel*      loginErrorLabel;
@@ -31,14 +30,12 @@ private:
     QPushButton* btnGoRegister;
     QPushButton* btnGuest;
 
-    // trang dang ky
     QLineEdit*   regUsernameInput;
-    QLineEdit*   regFullNameInput;  // ten that
+    QLineEdit*   regFullNameInput;
     QLineEdit*   regPhoneInput;
     QLineEdit*   regEmailInput;
     QLineEdit*   regPasswordInput;
     QLineEdit*   regConfirmInput;
-    // ma dinh danh tu sinh, khong co o nhap
     QComboBox*   regRoleCombo;
     QLabel*      regErrorLabel;
     QPushButton* btnRegister;

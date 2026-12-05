@@ -2,7 +2,6 @@
 #include <cctype>
 #include <ctime>
 
-// ham phu tro
 
 bool Validator::tach_ngay(const string& date, int& day, int& month, int& year) {
     // dang dd/mm/yyyy

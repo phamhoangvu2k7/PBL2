@@ -15,9 +15,9 @@ protected:
     string mon_hoc;
     string trang_thai;
     // ket thuc hop dong
-    string nguoi_yeu_cau;  // ma nguoi yeu cau ket thuc
+    string nguoi_yeu_cau;  
     string ly_do_ket_thuc;
-    string ngay_da_ket_thuc;      // ngay ket thuc thuc te
+    string ngay_da_ket_thuc;    
 
 public:
     Contract();

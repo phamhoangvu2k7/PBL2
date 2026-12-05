@@ -12,7 +12,7 @@ private:
     string schedule;
     bool con_nhan_lop;
     string lop_da_dang_ky;
-    string thanh_tich;  // thanh tich
+    string thanh_tich;  
 
 public:
     Tutor();

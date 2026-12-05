@@ -11,7 +11,6 @@ vector<string> TutorRepository::toRecord(const Tutor& t) const {
             t.get_lop_da_dang_ky(), t.get_thanh_tich()};
 }
 
-// file cu khong co cot thanh tich (cot thu 15) van doc duoc
 Tutor* TutorRepository::fromRecord(const vector<string>& r) const {
     if (r.size() < 14 || r[0].empty()) return nullptr;
     IdGenerator::dong_bo_ma(r[0]);

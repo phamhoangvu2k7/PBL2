@@ -23,27 +23,22 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    // service dung chung cho moi cua so
-    // auth null hoac chua dang nhap: che do Khach
     explicit MainWindow(AuthService* auth, CenterService& service, QWidget* parent = nullptr);
     ~MainWindow();
 
 private:
     CenterService& service;
-    AuthService* m_auth;  // null = Khach
+    AuthService* m_auth;
     QString m_currentRole;
     QString m_currentPersonId;
-    QString m_currentName;  // ten that de hien thi
-    bool m_profileMissing;  // tai khoan chua co ho so
+    QString m_currentName;
+    bool m_profileMissing;
 
-    // widgets chinh
     QTabWidget* tabWidget;
 
-    // tab 1: quan ly nguoi dung (Admin)
     QTableWidget* studentTableWidget;
     QTableWidget* tutorTableWidget;
-    // ID tu sinh, khong can o nhap
-    QLabel* stGeneratedIdLabel;  // ma vua sinh
+    QLabel* stGeneratedIdLabel;
     QLineEdit* stNameInput;
     QLineEdit* stGradeInput;
     QLineEdit* stPhoneInput;
@@ -51,30 +46,27 @@ private:
     QLineEdit* stSubjectsInput;
     QLineEdit* stBudgetInput;
 
-    QLabel* tuGeneratedIdLabel;  // ma vua sinh
+    QLabel* tuGeneratedIdLabel;
     QLineEdit* tuNameInput;
     QLineEdit* tuPhoneInput;
     QLineEdit* tuEmailInput;
     QLineEdit* tuSubjectsInput;
     QLineEdit* tuExpInput;
 
-    // tab 2: tim kiem & dang ky
     QLineEdit* searchSubjectInput;
     QTableWidget* availableClassesTable;
     QLineEdit* selectedClassIdInput;
-    QLabel* bookingActorLabel;  // hoc vien dang dang nhap
-    QComboBox* bookingStudentCombo;  // chi Admin: chon hoc vien dang ky ho
+    QLabel* bookingActorLabel;
+    QComboBox* bookingStudentCombo;
     QPushButton* btnBook;
 
-    // tab 3: gia su mo ca & phe duyet
-    QLabel* tutorActorLabel;  // gia su dang dang nhap
-    QComboBox* tutorActorCombo;  // chi Admin: chon gia su thao tac ho
+    QLabel* tutorActorLabel;
+    QComboBox* tutorActorCombo;
     QLineEdit* openSubjectInput;
-    SchedulePicker* schedulePicker;  // chon thu + gio, nhieu khung
+    SchedulePicker* schedulePicker;
     QLineEdit* openFeeInput;
     QTableWidget* pendingRequestsTable;
 
-    // tab 5: ho so ca nhan, sua duoc moi truong tru ma
     QLabel* pfIdLabel;
     QLineEdit* pfName;
     QLineEdit* pfPhone;
@@ -82,30 +74,28 @@ private:
     QComboBox* pfGender;
     QLineEdit* pfDob;
     QLineEdit* pfAddress;
-    QLineEdit* pfSubjects;  // mon quan tam (hoc vien) / mon day (gia su)
-    QLineEdit* pfSchedule;  // lich ranh, ghi tu do
-    QLineEdit* pfGrade;  // chi hoc vien
-    QLineEdit* pfBudget;  // chi hoc vien
-    QLineEdit* pfQualification;  // chi gia su
-    QLineEdit* pfExp;  // chi gia su
-    QPlainTextEdit* pfAchievements;  // chi gia su
+    QLineEdit* pfSubjects;
+    QLineEdit* pfSchedule;
+    QLineEdit* pfGrade;
+    QLineEdit* pfBudget;
+    QLineEdit* pfQualification;
+    QLineEdit* pfExp;
+    QPlainTextEdit* pfAchievements;
     QPushButton* btnSaveProfile;
     QPushButton* btnResetProfile;
 
-    QLabel* userInfoLabel;  // ten tren toolbar
+    QLabel* userInfoLabel;
 
-    // tab 4: lop cua toi & hop dong
     QGroupBox* myClassesBox;
     QGroupBox* contractsBox;
     QTableWidget* myClassesTable;
     QTableWidget* contractsTableWidget;
-    QPushButton* btnDeleteClass;    // gia su: xoa lop trong
-    QPushButton* btnCancelBooking;  // hoc vien: rut dang ky
-    // ket thuc hop dong
-    QPushButton* btnRequestEnd;     // 1 ben yeu cau
-    QPushButton* btnConfirmEnd;     // ben con lai dong y
-    QPushButton* btnCancelEnd;      // rut yeu cau / tu choi
-    QPushButton* btnAdminEnd;       // admin ket thuc ngay
+    QPushButton* btnDeleteClass;
+    QPushButton* btnCancelBooking;
+    QPushButton* btnRequestEnd;
+    QPushButton* btnConfirmEnd;
+    QPushButton* btnCancelEnd;
+    QPushButton* btnAdminEnd;
 
     void setupUi();
     QWidget* createUsersTab();
@@ -114,32 +104,25 @@ private:
     QWidget* createOverviewTab();
     QWidget* createProfileTab();
     void applyStyles();
-    // phan quyen tab theo role
     void applyRolePermissions();
 
-    // ma SV / GS dang thao tac: chu tai khoan, hoac do Admin chon
     QString actingStudentId() const;
     QString actingTutorId() const;
 
     void populateActorCombos();
     QString identityText() const;
-    void showTutorProfile(const QString& tutorId);  // hop thoai xem ho so gia su
-    void refreshIdentity();  // cap nhat ten hien thi
+    void showTutorProfile(const QString& tutorId);
+    void refreshIdentity();
     void refreshPendingRequests();
     void refreshMyClasses();
     void refreshContracts();
-    // bat / tat nut theo trang thai dong dang chon
     void updateClassActions();
     void updateContractActions();
-    // o (row, col) cua dong dang chon, rong neu chua chon
     static QString selectedCell(QTableWidget* table, int col);
-    // hoi xac nhan, mac dinh chon Khong
     bool confirm(const QString& title, const QString& text);
-    // admin xoa hoc vien / gia su: xem truoc, xac nhan, xoa
     void deletePerson(bool isTutor);
 
 public:
-    // dang xuat, ve LoginWindow
     void onLogout();
 
 private slots:
@@ -160,7 +143,7 @@ private slots:
     void onAdminEndContract();
     void onDeleteStudent();
     void onDeleteTutor();
-    void loadProfileForm();  // nap ho so vao form, dung cho nut Hoan Tac
+    void loadProfileForm();
     void onSaveProfile();
     void refreshAllTables();
 };

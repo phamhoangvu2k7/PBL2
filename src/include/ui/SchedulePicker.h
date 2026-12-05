@@ -12,20 +12,14 @@ class QLabel;
 class QPushButton;
 class QComboBox;
 
-// chon lich: nut bat / tat cho T2..CN,
-// dropdown gio bat dau / ket thuc (buoc 15 phut), nhieu khung gio,
-// co preview ben duoi
 class SchedulePicker : public QWidget {
     Q_OBJECT
 
 public:
     explicit SchedulePicker(QWidget* parent = nullptr);
 
-    // lay lich da chon, false neu thieu thu,
-    // gio sai hoac cac khung trung nhau
     bool getSchedule(Schedule& out, QString* error = nullptr) const;
 
-    // ve 1 khung mac dinh
     void reset();
 
 private:

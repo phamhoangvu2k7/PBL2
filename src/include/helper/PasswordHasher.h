@@ -4,7 +4,6 @@
 #include <string>
 using namespace std;
 
-// bam mat khau mot chieu (DJB2)
 class PasswordHasher {
 public:
     PasswordHasher() = delete;

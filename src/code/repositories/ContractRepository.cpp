@@ -8,11 +8,9 @@ vector<string> ContractRepository::toRecord(const Contract& c) const {
             c.get_mon_hoc(), c.get_trang_thai(), c.get_nguoi_yeu_cau(), c.get_ly_do_ket_thuc(), c.get_ngay_da_ket_thuc()};
 }
 
-// file cu 7 cot (chua co thong tin ket thuc) van doc duoc
 Contract* ContractRepository::fromRecord(const vector<string>& r) const {
     if (r.size() < 7 || r[0].empty()) return nullptr;
     IdGenerator::dong_bo_ma(r[0]);
-    // ma nguoi trong lich su khong duoc cap lai du nguoi do da bi xoa
     IdGenerator::dong_bo_ma(r[1]);
     IdGenerator::dong_bo_ma(r[2]);
     Contract* c = new Contract(r[0], r[1], r[2], r[3], r[4], r[5], r[6]);

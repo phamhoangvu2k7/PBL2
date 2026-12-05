@@ -13,7 +13,7 @@ private:
     string studentId;
     string tutorId;
     string mon_hoc;
-    Schedule schedule;  // lich da phan tich, doc / ghi tep bang chuoi_luu / doc_lich
+    Schedule schedule;  
     string ngay_bat_dau;
     string ngay_ket_thuc;
     string trang_thai;
