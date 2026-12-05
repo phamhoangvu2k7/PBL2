@@ -1,5 +1,5 @@
-#ifndef PROFILE_SYNC_H
-#define PROFILE_SYNC_H
+#ifndef DONG_BO_PROFILE_H
+#define DONG_BO_PROFILE_H
 
 #include "AuthService.h"
 #include "CenterService.h"

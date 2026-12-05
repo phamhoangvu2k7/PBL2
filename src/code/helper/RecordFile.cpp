@@ -1,5 +1,4 @@
 #include "../../include/helper/RecordFile.h"
-#include <cstdio>
 #include <fstream>
 
 string RecordFile::ma_hoa(const string& field) {
@@ -65,14 +64,11 @@ bool RecordFile::doc_file(const string& path, vector<vector<string>>& records) {
 }
 
 bool RecordFile::ghi_file(const string& path, const vector<string>& lines) {
-    string tmp = path + ".tmp";
-    {
-        ofstream f(tmp);
-        if (!f.is_open()) return false;
-        for (const string& l : lines) f << l << "\n";
-        f.flush();
-        if (!f.good()) return false;
+    ofstream f(path);
+    if (!f.is_open()) return false;
+
+    for (const string& l : lines) {
+        f << l << "\n";
     }
-    remove(path.c_str());
-    return rename(tmp.c_str(), path.c_str()) == 0;
+    return f.good();
 }

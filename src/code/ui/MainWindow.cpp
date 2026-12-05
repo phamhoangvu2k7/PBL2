@@ -1,10 +1,11 @@
 #include "../../include/ui/MainWindow.h"
 #include "../../include/ui/LoginWindow.h"
 #include "../../include/ui/SchedulePicker.h"
-#include "../../include/services/ProfileSync.h"
+#include "../../include/services/DongBoProfile.h"
 #include "../../include/services/AdminService.h"
 #include "../../include/helper/Validator.h"
 #include "../../include/helper/UiHelper.h"
+#include "../../include/dsa/DoublyLinkedList.h"
 #include <QApplication>
 #include <QGroupBox>
 #include <QFormLayout>
@@ -17,6 +18,8 @@
 #include <QStatusBar>
 #include <QMenuBar>
 #include <QToolBar>
+#include <QTabBar>
+#include <QFont>
 #include <QAction>
 #include <QInputDialog>
 #include <QColor>
@@ -27,22 +30,20 @@ MainWindow::MainWindow(AuthService* auth, CenterService& svc, QWidget* parent)
     setAttribute(Qt::WA_DeleteOnClose);
 
     if (m_auth && m_auth->da_dang_nhap()) {
-        // cap ma SV/GS va tao ho so cho tai khoan moi
         dong_bo_ho_so(*m_auth, service);
 
         m_currentRole     = UiHelper::sang_qstring(m_auth->vai_tro_hien_tai());
         m_currentPersonId = UiHelper::sang_qstring(m_auth->ma_nguoi_hien_tai());
         m_currentName     = UiHelper::sang_qstring(m_auth->ten_hien_tai());
 
-        // uu tien ten trong ho so
         std::string pid = m_currentPersonId.toStdString();
         if (m_currentRole == "Student") {
             Student* st = service.tim_hoc_vien(pid);
-            if (st) m_currentName = UiHelper::sang_qstring(st->getFullName());
+            if (st) m_currentName = UiHelper::sang_qstring(st->get_ho_ten());
             else m_profileMissing = true;
         } else if (m_currentRole == "Tutor") {
             Tutor* tu = service.tim_gia_su(pid);
-            if (tu) m_currentName = UiHelper::sang_qstring(tu->getFullName());
+            if (tu) m_currentName = UiHelper::sang_qstring(tu->get_ho_ten());
             else m_profileMissing = true;
         }
     }
@@ -59,17 +60,23 @@ void MainWindow::setupUi() {
     setWindowTitle("He Thong Quan Ly Trung Tam Gia Su - PBL2");
     resize(1200, 780);
 
-    // tao du cac tab, applyRolePermissions se bo tab khong can
     tabWidget = new QTabWidget(this);
     tabWidget->addTab(createUsersTab(),    "Quan Ly Nguoi Dung");
-    tabWidget->addTab(createBookingTab(),  "Tim Kiem & Dang Ky");
-    tabWidget->addTab(createTutorTab(),    "Gia Su & Phe Duyet");
-    tabWidget->addTab(createOverviewTab(), "Lop Cua Toi & Hop Dong");
+    tabWidget->addTab(createBookingTab(),  "Tim Kiem && Dang Ky");
+    tabWidget->addTab(createTutorTab(),    "Gia Su && Phe Duyet");
+    tabWidget->addTab(createOverviewTab(), "Lop Cua Toi && Hop Dong");
     tabWidget->addTab(createProfileTab(),  "Ho So Ca Nhan");
+#ifdef Q_OS_MACOS
+    tabWidget->tabBar()->setElideMode(Qt::ElideNone);
+    tabWidget->tabBar()->setExpanding(false);
+    QFont tabFont = tabWidget->tabBar()->font();
+    tabFont.setPixelSize(13);
+    tabFont.setWeight(QFont::DemiBold);
+    tabWidget->tabBar()->setFont(tabFont);
+#endif
 
     setCentralWidget(tabWidget);
 
-    // toolbar: thong tin user + nut Dang Xuat
     QToolBar* toolBar = addToolBar("Main Toolbar");
     toolBar->setMovable(false);
     toolBar->setFloatable(false);
@@ -103,7 +110,6 @@ void MainWindow::applyStyles() {
     QString qss = R"(
         QMainWindow {
             background-color: #f8fafc;
-            font-family: 'Segoe UI', Arial, sans-serif;
             font-size: 13px;
         }
         QToolBar {
@@ -231,10 +237,12 @@ void MainWindow::applyStyles() {
             border-top: 1px solid #e2e8f0;
         }
     )";
+#ifdef Q_OS_MACOS
+    qss.prepend("QTabWidget::tab-bar { alignment: left; }\n");
+#endif
     qApp->setStyleSheet(qss);
 }
 
-// tab quan ly nguoi dung
 QWidget* MainWindow::createUsersTab() {
     QWidget* tab = new QWidget();
     QHBoxLayout* mainLayout = new QHBoxLayout(tab);
@@ -244,7 +252,6 @@ QWidget* MainWindow::createUsersTab() {
     QVBoxLayout* leftLayout = new QVBoxLayout();
     leftLayout->setSpacing(12);
 
-    // form them hoc vien
     QGroupBox* stBox = new QGroupBox("Them Hoc Vien Moi");
     QFormLayout* stForm = new QFormLayout(stBox);
     stForm->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -273,7 +280,6 @@ QWidget* MainWindow::createUsersTab() {
     stForm->addRow("",             btnAddSt);
     leftLayout->addWidget(stBox);
 
-    // form them gia su
     QGroupBox* tuBox = new QGroupBox("Them Gia Su Moi");
     QFormLayout* tuForm = new QFormLayout(tuBox);
     tuForm->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -300,7 +306,6 @@ QWidget* MainWindow::createUsersTab() {
     tuForm->addRow("",           btnAddTu);
     leftLayout->addWidget(tuBox);
 
-    // panel phai: cac bang
     QVBoxLayout* rightLayout = new QVBoxLayout();
     rightLayout->setSpacing(12);
 
@@ -349,14 +354,12 @@ QWidget* MainWindow::createUsersTab() {
     return tab;
 }
 
-// tab tim kiem & dang ky
 QWidget* MainWindow::createBookingTab() {
     QWidget* tab = new QWidget();
     QVBoxLayout* layout = new QVBoxLayout(tab);
     layout->setSpacing(12);
     layout->setContentsMargins(12, 12, 12, 12);
 
-    // thanh tim kiem
     QGroupBox* searchBox = new QGroupBox("Tra Cuu Khung Gio Theo Mon (Chi hien thi ca hoc AVAILABLE)");
     QHBoxLayout* hSearch = new QHBoxLayout(searchBox);
     hSearch->setSpacing(10);
@@ -371,7 +374,6 @@ QWidget* MainWindow::createBookingTab() {
     hSearch->addWidget(btnReset);
     layout->addWidget(searchBox);
 
-    // bang ca hoc
     QGroupBox* classBox = new QGroupBox("Cac Ca Hoc Con Trong - Click vao hang de chon");
     QVBoxLayout* vClass = new QVBoxLayout(classBox);
     availableClassesTable = new QTableWidget();
@@ -384,7 +386,6 @@ QWidget* MainWindow::createBookingTab() {
     vClass->addWidget(availableClassesTable);
     layout->addWidget(classBox);
 
-    // form dang ky, hoc vien lay tu tai khoan
     QGroupBox* bookBox = new QGroupBox("Dang Ky Ca Hoc");
     QFormLayout* bookForm = new QFormLayout(bookBox);
     bookForm->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -397,7 +398,7 @@ QWidget* MainWindow::createBookingTab() {
 
     bookingActorLabel = new QLabel();
     bookingActorLabel->setStyleSheet("color:#1e2b4a;font-weight:600;");
-    bookingStudentCombo = new QComboBox();  // chi Admin thay
+    bookingStudentCombo = new QComboBox();
     QWidget* actorBox = new QWidget();
     QHBoxLayout* actorLayout = new QHBoxLayout(actorBox);
     actorLayout->setContentsMargins(0, 0, 0, 0);
@@ -420,14 +421,12 @@ QWidget* MainWindow::createBookingTab() {
     return tab;
 }
 
-// tab gia su & phe duyet
 QWidget* MainWindow::createTutorTab() {
     QWidget* tab = new QWidget();
     QHBoxLayout* layout = new QHBoxLayout(tab);
     layout->setSpacing(16);
     layout->setContentsMargins(12, 12, 12, 12);
 
-    // cot trai: gia su + form mo ca
     QWidget* leftPanel = new QWidget();
     QVBoxLayout* leftLayout = new QVBoxLayout(leftPanel);
     leftLayout->setContentsMargins(0, 0, 8, 0);
@@ -437,7 +436,7 @@ QWidget* MainWindow::createTutorTab() {
     QHBoxLayout* actorLayout = new QHBoxLayout(actorBox);
     tutorActorLabel = new QLabel();
     tutorActorLabel->setStyleSheet("color:#1e2b4a;font-weight:600;");
-    tutorActorCombo = new QComboBox();  // chi Admin thay
+    tutorActorCombo = new QComboBox();
     actorLayout->addWidget(tutorActorLabel, 1);
     actorLayout->addWidget(tutorActorCombo, 1);
     leftLayout->addWidget(actorBox);
@@ -465,7 +464,6 @@ QWidget* MainWindow::createTutorTab() {
     leftLayout->addWidget(openBox);
     leftLayout->addStretch();
 
-    // form dai thi cuon, nut Mo Ca Day luon hien o duoi
     QScrollArea* scroll = new QScrollArea();
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
@@ -481,7 +479,6 @@ QWidget* MainWindow::createTutorTab() {
     leftColumn->setMinimumWidth(480);
     layout->addWidget(leftColumn, 45);
 
-    // cot phai: yeu cau cho duyet
     QGroupBox* pendingBox = new QGroupBox("Yeu Cau Cho Duyet (PENDING)");
     QVBoxLayout* vPending = new QVBoxLayout(pendingBox);
 
@@ -496,7 +493,7 @@ QWidget* MainWindow::createTutorTab() {
 
     QHBoxLayout* hActions = new QHBoxLayout();
     hActions->setSpacing(10);
-    QPushButton* btnApprove = new QPushButton("Phe Duyet (Kich Hoat Lop & Tao Hop Dong)");
+    QPushButton* btnApprove = new QPushButton("Phe Duyet (Kich Hoat Lop && Tao Hop Dong)");
     btnApprove->setObjectName("btnSuccess");
     QPushButton* btnReject  = new QPushButton("Tu Choi (Mo Lai Khung Gio)");
     btnReject->setObjectName("btnDanger");
@@ -515,14 +512,12 @@ QWidget* MainWindow::createTutorTab() {
     return tab;
 }
 
-// tab lop cua toi & hop dong
 QWidget* MainWindow::createOverviewTab() {
     QWidget* tab = new QWidget();
     QVBoxLayout* layout = new QVBoxLayout(tab);
     layout->setSpacing(12);
     layout->setContentsMargins(12, 12, 12, 12);
 
-    // hien theo tai khoan dang nhap
     myClassesBox = new QGroupBox("Lop Hoc Cua Toi");
     QVBoxLayout* vMy = new QVBoxLayout(myClassesBox);
 
@@ -595,9 +590,7 @@ QWidget* MainWindow::createOverviewTab() {
     return tab;
 }
 
-// xem ho so gia su
 
-// chi hien thong tin cong khai, khong lo sdt / email / ngay sinh / dia chi
 void MainWindow::showTutorProfile(const QString& tutorId) {
     Tutor* t = service.tim_gia_su(tutorId.toStdString());
     if (!t) {
@@ -606,7 +599,7 @@ void MainWindow::showTutorProfile(const QString& tutorId) {
     }
 
     QDialog dlg(this);
-    dlg.setWindowTitle("Ho So Gia Su - " + UiHelper::sang_qstring(t->getFullName()));
+    dlg.setWindowTitle("Ho So Gia Su - " + UiHelper::sang_qstring(t->get_ho_ten()));
     dlg.setMinimumWidth(480);
 
     QVBoxLayout* root = new QVBoxLayout(&dlg);
@@ -621,15 +614,15 @@ void MainWindow::showTutorProfile(const QString& tutorId) {
         return l;
     };
 
-    QLabel* name = new QLabel(UiHelper::sang_qstring(t->getFullName()));
+    QLabel* name = new QLabel(UiHelper::sang_qstring(t->get_ho_ten()));
     name->setStyleSheet("font-size:16px;font-weight:bold;color:#1e2b4a;");
     form->addRow("Ho va ten:", name);
     form->addRow("Ma gia su:", value(UiHelper::sang_qstring(t->getId())));
-    form->addRow("Gioi tinh:", value(UiHelper::sang_qstring(t->getGender())));
-    form->addRow("Mon day:", value(UiHelper::sang_qstring(t->getSubjects())));
-    form->addRow("Bang cap:", value(UiHelper::sang_qstring(t->getQualification())));
-    form->addRow("Kinh nghiem:", value(QString::number(t->getExpYears()) + " nam"));
-    form->addRow("Thanh tich:", value(UiHelper::sang_qstring(t->getAchievements())));
+    form->addRow("Gioi tinh:", value(UiHelper::sang_qstring(t->get_gioi_tinh())));
+    form->addRow("Mon day:", value(UiHelper::sang_qstring(t->get_mon_hoc())));
+    form->addRow("Bang cap:", value(UiHelper::sang_qstring(t->get_trinh_do())));
+    form->addRow("Kinh nghiem:", value(QString::number(t->get_so_nam_kn()) + " nam"));
+    form->addRow("Thanh tich:", value(UiHelper::sang_qstring(t->get_thanh_tich())));
     form->addRow("Lich ranh:", value(UiHelper::sang_qstring(t->getSchedule())));
     root->addLayout(form);
 
@@ -640,7 +633,6 @@ void MainWindow::showTutorProfile(const QString& tutorId) {
     dlg.exec();
 }
 
-// ten hien thi
 
 QString MainWindow::identityText() const {
     QString info = (m_currentRole == "Guest")
@@ -650,7 +642,6 @@ QString MainWindow::identityText() const {
     return "  " + info + "  ";
 }
 
-// goi lai khi doi ten
 void MainWindow::refreshIdentity() {
     userInfoLabel->setText(identityText());
     bookingActorLabel->setText(m_currentRole == "Student"
@@ -659,7 +650,6 @@ void MainWindow::refreshIdentity() {
     tutorActorLabel->setText(m_currentName + " (" + m_currentPersonId + ")");
 }
 
-// tab ho so ca nhan
 
 QWidget* MainWindow::createProfileTab() {
     bool isTutor = (m_currentRole == "Tutor");
@@ -722,7 +712,6 @@ QWidget* MainWindow::createProfileTab() {
     buttons->addStretch();
     form->addRow("", buttons);
 
-    // o cua vai tro khac: gan vao tab va an
     QWidget* notUsed[3] = {nullptr, nullptr, nullptr};
     if (isTutor) { notUsed[0] = pfGrade; notUsed[1] = pfBudget; }
     else         { notUsed[0] = pfQualification; notUsed[1] = pfExp; notUsed[2] = pfAchievements; }
@@ -759,35 +748,34 @@ void MainWindow::loadProfileForm() {
         Tutor* t = service.tim_gia_su(id);
         if (t) {
             found = true;
-            pfName->setText(UiHelper::sang_qstring(t->getFullName()));
-            pfPhone->setText(UiHelper::sang_qstring(t->getPhone()));
+            pfName->setText(UiHelper::sang_qstring(t->get_ho_ten()));
+            pfPhone->setText(UiHelper::sang_qstring(t->get_sdt()));
             pfEmail->setText(UiHelper::sang_qstring(t->getEmail()));
-            pfGender->setCurrentText(t->getGender() == "Nu" ? "Nu" : "Nam");
-            pfDob->setText(UiHelper::sang_qstring(t->getDateOfBirth()));
-            pfAddress->setText(UiHelper::sang_qstring(t->getAddress()));
-            pfSubjects->setText(UiHelper::sang_qstring(t->getSubjects()));
+            pfGender->setCurrentText(t->get_gioi_tinh() == "Nu" ? "Nu" : "Nam");
+            pfDob->setText(UiHelper::sang_qstring(t->get_ngay_sinh()));
+            pfAddress->setText(UiHelper::sang_qstring(t->get_dia_chi()));
+            pfSubjects->setText(UiHelper::sang_qstring(t->get_mon_hoc()));
             pfSchedule->setText(UiHelper::sang_qstring(t->getSchedule()));
-            pfQualification->setText(UiHelper::sang_qstring(t->getQualification()));
-            pfExp->setText(QString::number(t->getExpYears()));
-            pfAchievements->setPlainText(UiHelper::sang_qstring(t->getAchievements()));
+            pfQualification->setText(UiHelper::sang_qstring(t->get_trinh_do()));
+            pfExp->setText(QString::number(t->get_so_nam_kn()));
+            pfAchievements->setPlainText(UiHelper::sang_qstring(t->get_thanh_tich()));
         }
     } else if (isStudent) {
         Student* s = service.tim_hoc_vien(id);
         if (s) {
             found = true;
-            pfName->setText(UiHelper::sang_qstring(s->getFullName()));
-            pfPhone->setText(UiHelper::sang_qstring(s->getPhone()));
+            pfName->setText(UiHelper::sang_qstring(s->get_ho_ten()));
+            pfPhone->setText(UiHelper::sang_qstring(s->get_sdt()));
             pfEmail->setText(UiHelper::sang_qstring(s->getEmail()));
-            pfGender->setCurrentText(s->getGender() == "Nu" ? "Nu" : "Nam");
-            pfDob->setText(UiHelper::sang_qstring(s->getDateOfBirth()));
-            pfAddress->setText(UiHelper::sang_qstring(s->getAddress()));
-            pfSubjects->setText(UiHelper::sang_qstring(s->getSubjects()));
+            pfGender->setCurrentText(s->get_gioi_tinh() == "Nu" ? "Nu" : "Nam");
+            pfDob->setText(UiHelper::sang_qstring(s->get_ngay_sinh()));
+            pfAddress->setText(UiHelper::sang_qstring(s->get_dia_chi()));
+            pfSubjects->setText(UiHelper::sang_qstring(s->get_mon_hoc()));
             pfSchedule->setText(UiHelper::sang_qstring(s->getSchedule()));
-            pfGrade->setText(UiHelper::sang_qstring(s->getGrade()));
-            pfBudget->setText(QString::number(s->getBudget(), 'f', 0));
+            pfGrade->setText(UiHelper::sang_qstring(s->get_khoi_lop()));
+            pfBudget->setText(QString::number(s->get_ngan_sach(), 'f', 0));
         }
     }
-    // chua co ho so thi khoa nut luu
     btnSaveProfile->setEnabled(found);
 }
 
@@ -804,17 +792,17 @@ void MainWindow::onSaveProfile() {
             return;
         }
         TutorProfile p;
-        p.fullName = pfName->text().trimmed().toStdString();
-        p.phone = pfPhone->text().trimmed().toStdString();
+        p.ho_ten = pfName->text().trimmed().toStdString();
+        p.sdt = pfPhone->text().trimmed().toStdString();
         p.email = pfEmail->text().trimmed().toStdString();
-        p.gender = pfGender->currentText().toStdString();
-        p.dateOfBirth = pfDob->text().trimmed().toStdString();
-        p.address = pfAddress->text().trimmed().toStdString();
-        p.subjects = pfSubjects->text().trimmed().toStdString();
+        p.gioi_tinh = pfGender->currentText().toStdString();
+        p.ngay_sinh = pfDob->text().trimmed().toStdString();
+        p.dia_chi = pfAddress->text().trimmed().toStdString();
+        p.mon_hoc = pfSubjects->text().trimmed().toStdString();
         p.schedule = pfSchedule->text().trimmed().toStdString();
-        p.qualification = pfQualification->text().trimmed().toStdString();
-        p.achievements = pfAchievements->toPlainText().trimmed().toStdString();
-        p.expYears = exp;
+        p.trinh_do = pfQualification->text().trimmed().toStdString();
+        p.thanh_tich = pfAchievements->toPlainText().trimmed().toStdString();
+        p.so_nam_kn = exp;
         ok = service.sua_ho_so_gs(id, p, &error);
     } else if (m_currentRole == "Student") {
         bool budgetOk = true;
@@ -826,16 +814,16 @@ void MainWindow::onSaveProfile() {
             return;
         }
         StudentProfile p;
-        p.fullName = pfName->text().trimmed().toStdString();
-        p.phone = pfPhone->text().trimmed().toStdString();
+        p.ho_ten = pfName->text().trimmed().toStdString();
+        p.sdt = pfPhone->text().trimmed().toStdString();
         p.email = pfEmail->text().trimmed().toStdString();
-        p.gender = pfGender->currentText().toStdString();
-        p.dateOfBirth = pfDob->text().trimmed().toStdString();
-        p.address = pfAddress->text().trimmed().toStdString();
-        p.subjects = pfSubjects->text().trimmed().toStdString();
+        p.gioi_tinh = pfGender->currentText().toStdString();
+        p.ngay_sinh = pfDob->text().trimmed().toStdString();
+        p.dia_chi = pfAddress->text().trimmed().toStdString();
+        p.mon_hoc = pfSubjects->text().trimmed().toStdString();
         p.schedule = pfSchedule->text().trimmed().toStdString();
-        p.grade = pfGrade->text().trimmed().toStdString();
-        p.budget = budget;
+        p.khoi_lop = pfGrade->text().trimmed().toStdString();
+        p.ngan_sach = budget;
         ok = service.sua_ho_so_hv(id, p, &error);
     } else {
         return;
@@ -846,11 +834,10 @@ void MainWindow::onSaveProfile() {
         return;
     }
 
-    // dong bo ten / sdt / email sang tai khoan
     if (m_auth && m_auth->tai_khoan_hien_tai()) {
         Account* acc = m_auth->tai_khoan_hien_tai();
-        acc->setFullName(pfName->text().trimmed().toStdString());
-        acc->setPhone(pfPhone->text().trimmed().toStdString());
+        acc->set_ho_ten(pfName->text().trimmed().toStdString());
+        acc->set_sdt(pfPhone->text().trimmed().toStdString());
         acc->setEmail(pfEmail->text().trimmed().toStdString());
         m_auth->luu_file();
     }
@@ -860,7 +847,6 @@ void MainWindow::onSaveProfile() {
     QMessageBox::information(this, "Thanh cong", "Da luu ho so!");
 }
 
-// nguoi dang thao tac
 
 QString MainWindow::actingStudentId() const {
     if (m_currentRole == "Student") return m_currentPersonId;
@@ -874,7 +860,6 @@ QString MainWindow::actingTutorId() const {
     return QString();
 }
 
-// Admin khong co ma rieng nen chon nguoi de thao tac ho
 void MainWindow::populateActorCombos() {
     if (m_currentRole != "Admin") return;
 
@@ -884,23 +869,28 @@ void MainWindow::populateActorCombos() {
     QSignalBlocker b2(tutorActorCombo);
 
     bookingStudentCombo->clear();
-    for (Student* st : service.ds_hoc_vien()) {
-        bookingStudentCombo->addItem(UiHelper::ten_kem_ma(st->getFullName(), st->getId()),
+    Node<Student*>* stCur = service.ds_hoc_vien().getHead();
+    while (stCur != nullptr) {
+        Student* st = stCur->data;
+        bookingStudentCombo->addItem(UiHelper::ten_kem_ma(st->get_ho_ten(), st->getId()),
                                      UiHelper::sang_qstring(st->getId()));
+        stCur = stCur->next;
     }
     int si = bookingStudentCombo->findData(prevStudent);
     if (si >= 0) bookingStudentCombo->setCurrentIndex(si);
 
     tutorActorCombo->clear();
-    for (Tutor* tu : service.ds_gia_su()) {
-        tutorActorCombo->addItem(UiHelper::ten_kem_ma(tu->getFullName(), tu->getId()),
+    Node<Tutor*>* tuCur = service.ds_gia_su().getHead();
+    while (tuCur != nullptr) {
+        Tutor* tu = tuCur->data;
+        tutorActorCombo->addItem(UiHelper::ten_kem_ma(tu->get_ho_ten(), tu->getId()),
                                  UiHelper::sang_qstring(tu->getId()));
+        tuCur = tuCur->next;
     }
     int ti = tutorActorCombo->findData(prevTutor);
     if (ti >= 0) tutorActorCombo->setCurrentIndex(ti);
 }
 
-// slots
 
 void MainWindow::onAddStudent() {
     string name     = stNameInput->text().trimmed().toStdString();
@@ -977,22 +967,25 @@ void MainWindow::onSearchAvailableClasses() {
 
     int row = 0;
 
-    for (Class* c : service.ds_lop()) {
-        if (c->getStatus() == "AVAILABLE") {
-            QString cSub = UiHelper::sang_qstring(c->getSubject()).toLower();
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
+        if (c->get_trang_thai() == "AVAILABLE") {
+            QString cSub = UiHelper::sang_qstring(c->get_mon_hoc()).toLower();
             if (subKey.isEmpty() || cSub.contains(subKey)) {
                 availableClassesTable->insertRow(row);
                 availableClassesTable->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(c->getClassId())));
-                availableClassesTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->getSubject())));
+                availableClassesTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->get_mon_hoc())));
                 availableClassesTable->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(c->getSchedule().chuoi_hien_thi())));
-                availableClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->getTuitionFee())));
+                availableClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->get_hoc_phi())));
                 availableClassesTable->setItem(row, 4, UiHelper::o_bang(UiHelper::sang_qstring(c->getTutorId())));
                 Tutor* t = service.tim_gia_su(c->getTutorId());
-                availableClassesTable->setItem(row, 5, UiHelper::o_link_gia_su(t ? UiHelper::sang_qstring(t->getFullName()) : "N/A", c->getTutorId()));
+                availableClassesTable->setItem(row, 5, UiHelper::o_link_gia_su(t ? UiHelper::sang_qstring(t->get_ho_ten()) : "N/A", c->getTutorId()));
                 availableClassesTable->setItem(row, 6, UiHelper::o_bang("AVAILABLE"));
                 row++;
             }
         }
+        cur = cur->next;
     }
     availableClassesTable->resizeRowsToContents();
 }
@@ -1005,7 +998,6 @@ void MainWindow::onResetSearchAvailableClasses() {
 void MainWindow::onAvailableClassSelected(int row, int col) {
     if (row >= 0 && row < availableClassesTable->rowCount()) {
         selectedClassIdInput->setText(availableClassesTable->item(row, 0)->text());
-        // bam cot ten gia su de xem ho so (Khach khong xem)
         if (col == 5 && m_currentRole != "Guest") {
             showTutorProfile(availableClassesTable->item(row, 5)->data(Qt::UserRole).toString());
         }
@@ -1019,7 +1011,7 @@ void MainWindow::onBookClass() {
     }
 
     string classId   = selectedClassIdInput->text().trimmed().toStdString();
-    string studentId = actingStudentId().toStdString();  // lay tu tai khoan
+    string studentId = actingStudentId().toStdString();
 
     if (classId.empty()) {
         QMessageBox::warning(this, "Canh bao", "Vui long chon ca hoc tu danh sach!");
@@ -1039,12 +1031,12 @@ void MainWindow::onBookClass() {
         refreshAllTables();
     } else {
         QMessageBox::critical(this, "Loi", "Dang ky that bai!\n" + UiHelper::sang_qstring(error));
-        refreshAllTables();  // ca co the vua bi nguoi khac chon
+        refreshAllTables();
     }
 }
 
 void MainWindow::onOpenClass() {
-    string tutorId = actingTutorId().toStdString();  // lay tu tai khoan
+    string tutorId = actingTutorId().toStdString();
     string subject = openSubjectInput->text().trimmed().toStdString();
 
     if (tutorId.empty()) {
@@ -1120,7 +1112,6 @@ void MainWindow::onRejectRequest() {
     }
 }
 
-// xoa lop / rut dang ky
 
 QString MainWindow::selectedCell(QTableWidget* table, int col) {
     int row = table->currentRow();
@@ -1167,7 +1158,6 @@ void MainWindow::onCancelBooking() {
     }
 }
 
-// ket thuc hop dong
 
 void MainWindow::updateContractActions() {
     QString status      = selectedCell(contractsTableWidget, 5);
@@ -1247,7 +1237,6 @@ void MainWindow::onAdminEndContract() {
     }
 }
 
-// admin xoa hoc vien / gia su
 
 void MainWindow::onDeleteStudent() { deletePerson(false); }
 void MainWindow::onDeleteTutor()   { deletePerson(true); }
@@ -1264,23 +1253,22 @@ void MainWindow::deletePerson(bool isTutor) {
 
     AdminService admin(*m_auth, service);
     string pid = id.toStdString();
-    DeleteImpact impact = isTutor ? admin.xem_truoc_xoa_gia_su(pid) : admin.xem_truoc_xoa_hoc_vien(pid);
-    if (!impact.allowed) {
-        QMessageBox::warning(this, "Khong the xoa", UiHelper::sang_qstring(impact.reason));
+    AnhHuongXoa impact = isTutor ? admin.xem_truoc_xoa_gia_su(pid) : admin.xem_truoc_xoa_hoc_vien(pid);
+    if (!impact.cho_phep) {
+        QMessageBox::warning(this, "Khong the xoa", UiHelper::sang_qstring(impact.ly_do));
         return;
     }
 
-    // liet ke hau qua de admin xem truoc
     auto join = [](const vector<string>& v) {
         QStringList list;
         for (const string& s : v) list << UiHelper::sang_qstring(s);
         return list.join(", ");
     };
     QString text = "Xoa " + who + " " + id + " (" + selectedCell(table, 1) + ")?\n";
-    if (!impact.deletedClasses.empty())  text += "\n- Xoa lop: " + join(impact.deletedClasses);
-    if (!impact.releasedClasses.empty()) text += "\n- Tra lai lop cho duyet: " + join(impact.releasedClasses);
-    if (!impact.deletedAccounts.empty()) text += "\n- Xoa tai khoan: " + join(impact.deletedAccounts);
-    if (impact.keptHistory > 0)          text += QString("\n- Giu lai %1 hop dong da ket thuc").arg(impact.keptHistory);
+    if (!impact.lop_bi_xoa.empty())         text += "\n- Xoa lop: " + join(impact.lop_bi_xoa);
+    if (!impact.lop_tra_lai.empty())        text += "\n- Tra lai lop cho duyet: " + join(impact.lop_tra_lai);
+    if (!impact.tai_khoan_bi_xoa.empty())   text += "\n- Xoa tai khoan: " + join(impact.tai_khoan_bi_xoa);
+    if (impact.so_hop_dong_giu_lai > 0)     text += QString("\n- Giu lai %1 hop dong da ket thuc").arg(impact.so_hop_dong_giu_lai);
     text += "\n\nThao tac khong the hoan tac.";
     if (!confirm("Xoa " + who, text)) return;
 
@@ -1295,33 +1283,33 @@ void MainWindow::deletePerson(bool isTutor) {
     }
 }
 
-// lam moi bang
 
-// yeu cau PENDING cua gia su dang thao tac
 void MainWindow::refreshPendingRequests() {
     pendingRequestsTable->setRowCount(0);
     string tutorId = actingTutorId().toStdString();
     if (tutorId.empty()) return;
 
     int row = 0;
-    for (Class* c : service.ds_lop()) {
-        if (c->getTutorId() == tutorId && c->getStatus() == "PENDING") {
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
+        if (c->getTutorId() == tutorId && c->get_trang_thai() == "PENDING") {
             Student* s = service.tim_hoc_vien(c->getStudentId());
             pendingRequestsTable->insertRow(row);
             pendingRequestsTable->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(c->getClassId())));
-            pendingRequestsTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->getSubject())));
+            pendingRequestsTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->get_mon_hoc())));
             pendingRequestsTable->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(c->getSchedule().chuoi_hien_thi())));
             pendingRequestsTable->setItem(row, 3, UiHelper::o_bang(UiHelper::sang_qstring(c->getStudentId())));
-            pendingRequestsTable->setItem(row, 4, UiHelper::o_bang(s ? UiHelper::sang_qstring(s->getFullName()) : "N/A"));
-            pendingRequestsTable->setItem(row, 5, UiHelper::o_bang(s ? UiHelper::sang_qstring(s->getPhone()) : "N/A"));
+            pendingRequestsTable->setItem(row, 4, UiHelper::o_bang(s ? UiHelper::sang_qstring(s->get_ho_ten()) : "N/A"));
+            pendingRequestsTable->setItem(row, 5, UiHelper::o_bang(s ? UiHelper::sang_qstring(s->get_sdt()) : "N/A"));
             pendingRequestsTable->setItem(row, 6, UiHelper::o_bang("PENDING"));
             row++;
         }
+        cur = cur->next;
     }
     pendingRequestsTable->resizeRowsToContents();
 }
 
-// hoc vien: lop da dang ky, gia su: lop cua minh, Admin: tat ca, Khach: khong co
 void MainWindow::refreshMyClasses() {
     myClassesTable->setRowCount(0);
 
@@ -1340,40 +1328,41 @@ void MainWindow::refreshMyClasses() {
 
     string me = m_currentPersonId.toStdString();
     int row = 0;
-    for (Class* c : service.ds_lop()) {
+    Node<Class*>* cur = service.ds_lop().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
         bool match = isAdmin ||
-            (isStudent && c->getStudentId() == me && c->getStatus() != "AVAILABLE") ||
+            (isStudent && c->getStudentId() == me && c->get_trang_thai() != "AVAILABLE") ||
             (isTutor   && c->getTutorId()   == me);
 
         if (match) {
             myClassesTable->insertRow(row);
             myClassesTable->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(c->getClassId())));
-            myClassesTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->getSubject())));
+            myClassesTable->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(c->get_mon_hoc())));
             myClassesTable->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(c->getSchedule().chuoi_hien_thi())));
-            myClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->getTuitionFee())));
+            myClassesTable->setItem(row, 3, UiHelper::o_bang(QString::number(c->get_hoc_phi())));
 
             Tutor* t = service.tim_gia_su(c->getTutorId());
             Student* s = service.tim_hoc_vien(c->getStudentId());
-            QString tutorName   = t ? UiHelper::sang_qstring(t->getFullName()) : UiHelper::sang_qstring(c->getTutorId()) + " (da xoa)";
+            QString tutorName   = t ? UiHelper::sang_qstring(t->get_ho_ten()) : UiHelper::sang_qstring(c->getTutorId()) + " (da xoa)";
             QString studentName = c->getStudentId().empty() ? QString("(chua co hoc vien)")
-                                : (s ? UiHelper::sang_qstring(s->getFullName()) : UiHelper::sang_qstring(c->getStudentId()) + " (da xoa)");
+                                : (s ? UiHelper::sang_qstring(s->get_ho_ten()) : UiHelper::sang_qstring(c->getStudentId()) + " (da xoa)");
 
             QString partner;
             if (isStudent)    partner = tutorName;
             else if (isTutor) partner = studentName;
             else              partner = studentName + "  -  " + tutorName;
-            // bam ten gia su de xem ho so
             myClassesTable->setItem(row, 4, isStudent ? UiHelper::o_link_gia_su(partner, c->getTutorId()) : UiHelper::o_bang(partner));
-            myClassesTable->setItem(row, 5, UiHelper::o_bang(UiHelper::sang_qstring(c->getStatus())));
+            myClassesTable->setItem(row, 5, UiHelper::o_bang(UiHelper::sang_qstring(c->get_trang_thai())));
             myClassesTable->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(c->getContractId())));
             row++;
         }
+        cur = cur->next;
     }
     myClassesTable->resizeRowsToContents();
     updateClassActions();
 }
 
-// chi hien hop dong cua minh, Admin xem tat ca
 void MainWindow::refreshContracts() {
     contractsTableWidget->setRowCount(0);
 
@@ -1386,34 +1375,36 @@ void MainWindow::refreshContracts() {
 
     string me = m_currentPersonId.toStdString();
     int row = 0;
-    for (Contract* ct : service.ds_hop_dong()) {
+    Node<Contract*>* cur = service.ds_hop_dong().getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool match = isAdmin ||
             (isStudent && ct->getStudentId() == me) ||
             (isTutor   && ct->getTutorId()   == me);
 
         if (match) {
-            QString period = (ct->getStartDate().empty() && ct->getEndDate().empty())
+            QString period = (ct->get_ngay_bat_dau().empty() && ct->get_ngay_ket_thuc().empty())
                 ? QString("-")
-                : UiHelper::sang_qstring(ct->getStartDate()) + " -> " + UiHelper::sang_qstring(ct->getEndDate());
+                : UiHelper::sang_qstring(ct->get_ngay_bat_dau()) + " -> " + UiHelper::sang_qstring(ct->get_ngay_ket_thuc());
             contractsTableWidget->insertRow(row);
             contractsTableWidget->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(ct->getContractId())));
             contractsTableWidget->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(ct->getStudentId())));
             contractsTableWidget->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(ct->getTutorId())));
-            contractsTableWidget->setItem(row, 3, UiHelper::o_bang(UiHelper::sang_qstring(ct->getSubjects())));
+            contractsTableWidget->setItem(row, 3, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_mon_hoc())));
             contractsTableWidget->setItem(row, 4, UiHelper::o_bang(period));
-            contractsTableWidget->setItem(row, 5, UiHelper::o_bang(UiHelper::sang_qstring(ct->getStatus())));
-            contractsTableWidget->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(ct->getRequestedBy())));
-            QString reason = UiHelper::sang_qstring(ct->getEndReason());
-            if (!ct->getEndedOn().empty()) reason += " (" + UiHelper::sang_qstring(ct->getEndedOn()) + ")";
+            contractsTableWidget->setItem(row, 5, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_trang_thai())));
+            contractsTableWidget->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_nguoi_yeu_cau())));
+            QString reason = UiHelper::sang_qstring(ct->get_ly_do_ket_thuc());
+            if (!ct->get_ngay_da_ket_thuc().empty()) reason += " (" + UiHelper::sang_qstring(ct->get_ngay_da_ket_thuc()) + ")";
             contractsTableWidget->setItem(row, 7, UiHelper::o_bang(reason));
 
-            // to mau dong cho xac nhan de ben kia de thay
-            if (ct->getStatus() == "EndRequested") {
+            if (ct->get_trang_thai() == "EndRequested") {
                 for (int col = 0; col < contractsTableWidget->columnCount(); col++)
                     contractsTableWidget->item(row, col)->setBackground(QColor("#fef3c7"));
             }
             row++;
         }
+        cur = cur->next;
     }
     updateContractActions();
 }
@@ -1421,53 +1412,54 @@ void MainWindow::refreshContracts() {
 void MainWindow::refreshAllTables() {
     populateActorCombos();
 
-    // bang hoc vien
     studentTableWidget->setRowCount(0);
     int sRow = 0;
-    for (Student* s : service.ds_hoc_vien()) {
+    Node<Student*>* stCur = service.ds_hoc_vien().getHead();
+    while (stCur != nullptr) {
+        Student* s = stCur->data;
         studentTableWidget->insertRow(sRow);
         studentTableWidget->setItem(sRow, 0, UiHelper::o_bang(UiHelper::sang_qstring(s->getId())));
-        studentTableWidget->setItem(sRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(s->getFullName())));
-        studentTableWidget->setItem(sRow, 2, UiHelper::o_bang(UiHelper::sang_qstring(s->getGender())));
-        studentTableWidget->setItem(sRow, 3, UiHelper::o_bang(UiHelper::sang_qstring(s->getDateOfBirth())));
-        studentTableWidget->setItem(sRow, 4, UiHelper::o_bang(UiHelper::sang_qstring(s->getGrade())));
-        studentTableWidget->setItem(sRow, 5, UiHelper::o_bang(UiHelper::sang_qstring(s->getPhone())));
+        studentTableWidget->setItem(sRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(s->get_ho_ten())));
+        studentTableWidget->setItem(sRow, 2, UiHelper::o_bang(UiHelper::sang_qstring(s->get_gioi_tinh())));
+        studentTableWidget->setItem(sRow, 3, UiHelper::o_bang(UiHelper::sang_qstring(s->get_ngay_sinh())));
+        studentTableWidget->setItem(sRow, 4, UiHelper::o_bang(UiHelper::sang_qstring(s->get_khoi_lop())));
+        studentTableWidget->setItem(sRow, 5, UiHelper::o_bang(UiHelper::sang_qstring(s->get_sdt())));
         studentTableWidget->setItem(sRow, 6, UiHelper::o_bang(UiHelper::sang_qstring(s->getEmail())));
-        studentTableWidget->setItem(sRow, 7, UiHelper::o_bang(UiHelper::sang_qstring(s->getAddress())));
-        studentTableWidget->setItem(sRow, 8, UiHelper::o_bang(UiHelper::sang_qstring(s->getSubjects())));
-        studentTableWidget->setItem(sRow, 9, UiHelper::o_bang(QString::number(s->getBudget(), 'f', 0)));
+        studentTableWidget->setItem(sRow, 7, UiHelper::o_bang(UiHelper::sang_qstring(s->get_dia_chi())));
+        studentTableWidget->setItem(sRow, 8, UiHelper::o_bang(UiHelper::sang_qstring(s->get_mon_hoc())));
+        studentTableWidget->setItem(sRow, 9, UiHelper::o_bang(QString::number(s->get_ngan_sach(), 'f', 0)));
         sRow++;
+        stCur = stCur->next;
     }
 
-    // bang gia su, hoc phi dat theo tung ca nen khong co cot
     tutorTableWidget->setRowCount(0);
     int tRow = 0;
-    for (Tutor* t : service.ds_gia_su()) {
+    Node<Tutor*>* tuCur = service.ds_gia_su().getHead();
+    while (tuCur != nullptr) {
+        Tutor* t = tuCur->data;
         tutorTableWidget->insertRow(tRow);
         tutorTableWidget->setItem(tRow, 0, UiHelper::o_bang(UiHelper::sang_qstring(t->getId())));
-        tutorTableWidget->setItem(tRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(t->getFullName())));
-        tutorTableWidget->setItem(tRow, 2, UiHelper::o_bang(UiHelper::sang_qstring(t->getGender())));
-        tutorTableWidget->setItem(tRow, 3, UiHelper::o_bang(UiHelper::sang_qstring(t->getDateOfBirth())));
-        tutorTableWidget->setItem(tRow, 4, UiHelper::o_bang(UiHelper::sang_qstring(t->getPhone())));
+        tutorTableWidget->setItem(tRow, 1, UiHelper::o_bang(UiHelper::sang_qstring(t->get_ho_ten())));
+        tutorTableWidget->setItem(tRow, 2, UiHelper::o_bang(UiHelper::sang_qstring(t->get_gioi_tinh())));
+        tutorTableWidget->setItem(tRow, 3, UiHelper::o_bang(UiHelper::sang_qstring(t->get_ngay_sinh())));
+        tutorTableWidget->setItem(tRow, 4, UiHelper::o_bang(UiHelper::sang_qstring(t->get_sdt())));
         tutorTableWidget->setItem(tRow, 5, UiHelper::o_bang(UiHelper::sang_qstring(t->getEmail())));
-        tutorTableWidget->setItem(tRow, 6, UiHelper::o_bang(UiHelper::sang_qstring(t->getAddress())));
-        tutorTableWidget->setItem(tRow, 7, UiHelper::o_bang(UiHelper::sang_qstring(t->getSubjects())));
-        tutorTableWidget->setItem(tRow, 8, UiHelper::o_bang(UiHelper::sang_qstring(t->getQualification())));
-        tutorTableWidget->setItem(tRow, 9, UiHelper::o_bang(QString::number(t->getExpYears()) + " nam"));
-        tutorTableWidget->setItem(tRow, 10, UiHelper::o_bang(UiHelper::sang_qstring(t->getAchievements()).replace('\n', ' ')));
+        tutorTableWidget->setItem(tRow, 6, UiHelper::o_bang(UiHelper::sang_qstring(t->get_dia_chi())));
+        tutorTableWidget->setItem(tRow, 7, UiHelper::o_bang(UiHelper::sang_qstring(t->get_mon_hoc())));
+        tutorTableWidget->setItem(tRow, 8, UiHelper::o_bang(UiHelper::sang_qstring(t->get_trinh_do())));
+        tutorTableWidget->setItem(tRow, 9, UiHelper::o_bang(QString::number(t->get_so_nam_kn()) + " nam"));
+        tutorTableWidget->setItem(tRow, 10, UiHelper::o_bang(UiHelper::sang_qstring(t->get_thanh_tich()).replace('\n', ' ')));
         tRow++;
+        tuCur = tuCur->next;
     }
 
-    // ca hoc, yeu cau, lop cua toi, hop dong
     onSearchAvailableClasses();
     refreshPendingRequests();
     refreshMyClasses();
     refreshContracts();
 }
 
-// phan quyen theo role
 void MainWindow::applyRolePermissions() {
-    // Student/Tutor lay tu tai khoan, Admin chon tu danh sach
     bool isAdmin = (m_currentRole == "Admin");
     bookingStudentCombo->setVisible(isAdmin);
     bookingActorLabel->setVisible(!isAdmin);
@@ -1483,24 +1475,18 @@ void MainWindow::applyRolePermissions() {
 
     refreshIdentity();
 
-    // bo tab de an
     if (m_currentRole == "Student") {
-        // Student: tim kiem + lop cua toi
-        // xoa tu index lon xuong de khong lech
-        tabWidget->removeTab(2);  // gia su & phe duyet
-        tabWidget->removeTab(0);  // quan ly nguoi dung
+        tabWidget->removeTab(2);
+        tabWidget->removeTab(0);
         tabWidget->setCurrentIndex(0);
     } else if (m_currentRole == "Tutor") {
-        // Tutor: gia su + lop cua toi
-        tabWidget->removeTab(1);  // tim kiem
-        tabWidget->removeTab(0);  // quan ly nguoi dung
+        tabWidget->removeTab(1);
+        tabWidget->removeTab(0);
         tabWidget->setCurrentIndex(0);
     } else if (m_currentRole == "Admin") {
-        // Admin: toan quyen, khong co ho so ca nhan
         tabWidget->removeTab(4);
         tabWidget->setCurrentIndex(0);
     } else {
-        // Guest: chi xem tim kiem + lop cua toi
         tabWidget->removeTab(4);
         tabWidget->removeTab(2);
         tabWidget->removeTab(0);
@@ -1509,9 +1495,8 @@ void MainWindow::applyRolePermissions() {
     }
 }
 
-// dang xuat
 void MainWindow::onLogout() {
-    if (!m_auth) {  // khong co AuthService thi chi dong cua so
+    if (!m_auth) {
         close();
         return;
     }
@@ -1519,10 +1504,8 @@ void MainWindow::onLogout() {
 
     this->hide();
 
-    // CenterService dung chung nen doi tai khoan khong mat du lieu
     LoginWindow* loginWin = new LoginWindow(*m_auth);
     if (loginWin->exec() == QDialog::Accepted) {
-        // che do Khach: da logout nen la Guest
         MainWindow* newMain = new MainWindow(m_auth, service);
         newMain->show();
     }

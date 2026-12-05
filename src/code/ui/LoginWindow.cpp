@@ -24,7 +24,6 @@ LoginWindow::LoginWindow(AuthService& auth, QWidget* parent)
 
 LoginWindow::~LoginWindow() {}
 
-// dung giao dien
 
 void LoginWindow::setupUi() {
     stackedWidget = new QStackedWidget(this);
@@ -44,7 +43,6 @@ QWidget* LoginWindow::createLoginPage() {
     layout->setContentsMargins(50, 40, 50, 30);
     layout->setSpacing(0);
 
-    // tieu de
     QLabel* titleLabel = new QLabel("Trung tam gia su");
     titleLabel->setObjectName("titleLabel");
 
@@ -56,7 +54,6 @@ QWidget* LoginWindow::createLoginPage() {
     layout->addWidget(subtitleLabel);
     layout->addSpacing(28);
 
-    // form
     QLabel* usernameLabel = new QLabel("Ten dang nhap");
     usernameLabel->setObjectName("fieldLabel");
     loginUsernameInput = new QLineEdit();
@@ -91,7 +88,6 @@ QWidget* LoginWindow::createLoginPage() {
     layout->addWidget(loginErrorLabel);
     layout->addSpacing(14);
 
-    // nut
     btnLogin = new QPushButton("Dang nhap");
     btnLogin->setObjectName("primaryBtn");
     btnLogin->setMinimumHeight(44);
@@ -127,7 +123,6 @@ QWidget* LoginWindow::createLoginPage() {
     return page;
 }
 
-// 1 o nhap: nhan tren, input duoi
 QWidget* LoginWindow::makeField(const QString& label, QWidget* input) {
     QWidget* cell = new QWidget();
     QVBoxLayout* v = new QVBoxLayout(cell);
@@ -146,21 +141,19 @@ QWidget* LoginWindow::createRegisterPage() {
     layout->setContentsMargins(50, 30, 50, 24);
     layout->setSpacing(0);
 
-    // tieu de
     QLabel* titleLabel = new QLabel("Tao tai khoan");
     titleLabel->setObjectName("titleLabel");
 
     layout->addWidget(titleLabel);
     layout->addSpacing(20);
 
-    // form
     regUsernameInput = new QLineEdit();
     regUsernameInput->setPlaceholderText("Khong chua khoang trang");
     regUsernameInput->setObjectName("inputField");
     regUsernameInput->setMinimumHeight(38);
 
     regRoleCombo = new QComboBox();
-    regRoleCombo->addItems({"Student", "Tutor"});  // khong cho tu tao Admin
+    regRoleCombo->addItems({"Student", "Tutor"});
     regRoleCombo->setObjectName("comboField");
     regRoleCombo->setMinimumHeight(38);
 
@@ -205,7 +198,6 @@ QWidget* LoginWindow::createRegisterPage() {
     layout->addLayout(grid);
     layout->addSpacing(10);
 
-    // ma dinh danh tu dong cap
     QLabel* personIdNote = new QLabel("Ma dinh danh (Ma SV/GS) se duoc he thong tu dong cap.");
     personIdNote->setObjectName("noteLabel");
     personIdNote->setWordWrap(true);
@@ -240,15 +232,12 @@ QWidget* LoginWindow::createRegisterPage() {
     return page;
 }
 
-// style (theme sang)
 
 void LoginWindow::applyStyles() {
-    // toi gian: nen trang, mau navy, vien manh, khong do bong / gradient
     setStyleSheet(R"(
         QDialog, QWidget {
             background-color: #ffffff;
             color: #1f2937;
-            font-family: 'Segoe UI', Arial, sans-serif;
             font-size: 14px;
         }
         QLabel#titleLabel {
@@ -320,7 +309,6 @@ void LoginWindow::applyStyles() {
     )");
 }
 
-// slots
 
 void LoginWindow::onLogin() {
     loginErrorLabel->clear();
@@ -376,7 +364,6 @@ void LoginWindow::onRegister() {
         return;
     }
 
-    // AuthService kiem tra du lieu, tra ly do neu sai, tra ma SV/GS vua cap
     std::string error, personId;
     bool ok = m_auth.registerAccount(
         username.toStdString(), password.toStdString(), role.toStdString(),
@@ -384,7 +371,6 @@ void LoginWindow::onRegister() {
     );
 
     if (ok) {
-        // bao thanh cong, ve trang dang nhap
         regErrorLabel->setStyleSheet("color: #16a34a; background-color: #f0fdf4; border: 1px solid #bbf7d0;");
         regErrorLabel->setText("Tao tai khoan thanh cong! Ma cua ban: " + QString::fromStdString(personId));
 
@@ -399,7 +385,6 @@ void LoginWindow::onRegister() {
         loginPasswordInput->clear();
         loginPasswordInput->setFocus();
 
-        // sau 2 giay ve trang dang nhap (du thoi gian doc ma)
         QTimer::singleShot(2000, this, &LoginWindow::onShowLoginPage);
     } else {
         regErrorLabel->setText(QString::fromStdString(error));
@@ -424,7 +409,6 @@ void LoginWindow::onShowLoginPage() {
     resizeForPage(0);
 }
 
-// trang dang ky nhieu o nen lon hon
 void LoginWindow::resizeForPage(int pageIndex) {
     if (pageIndex == 1) setFixedSize(640, 640);
     else                setFixedSize(480, 500);

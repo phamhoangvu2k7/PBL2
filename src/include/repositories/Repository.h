@@ -77,12 +77,6 @@ public:
 
     int size() const { return items.getSize(); }
 
-    vector<T*> toVector() const {
-        vector<T*> out;
-        for (Node<T*>* cur = items.getHead(); cur != nullptr; cur = cur->next) out.push_back(cur->data);
-        return out;
-    }
-
     //doc file luu vao ctdl
     bool load() {
         vector<vector<string>> records;

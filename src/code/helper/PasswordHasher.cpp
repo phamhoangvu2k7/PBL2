@@ -1,13 +1,13 @@
 #include "../../include/helper/PasswordHasher.h"
 
-string PasswordHasher::hash(const string& plaintext) {
-    unsigned long h = 5381;
-    for (unsigned char c : plaintext) {
+string PasswordHasher::hash(const string& s) {
+    uint32_t h = 5381;
+    for (unsigned char c : s) {
         h = ((h << 5) + h) + c;
     }
     return to_string(h);
 }
 
-bool PasswordHasher::verify(const string& plaintext, const string& hashed) {
-    return hash(plaintext) == hashed;
+bool PasswordHasher::verify(const string& s, const string& s2) {
+    return hash(s) == s2;
 }

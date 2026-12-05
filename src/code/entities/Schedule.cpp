@@ -12,7 +12,7 @@ const int MAX_MINUTE = 23 * 60 + 45;
 
 // check trung 
 bool hai_khung_trung(const ScheduleSlot& a, const ScheduleSlot& b) {
-    return (a.dayMask & b.dayMask) != 0 && a.startMin < b.endMin && b.startMin < a.endMin;
+    return (a.mask_thu & b.mask_thu) != 0 && a.phut_bat_dau < b.phut_ket_thuc && b.phut_bat_dau < a.phut_ket_thuc;
 }
 
 // "T2,T4,T6" -> mask
@@ -92,51 +92,51 @@ bool Schedule::doc_gio(const string& text, int& minutes) {
 
 // thao tac
 
-bool Schedule::them_khung(unsigned dayMask, int startMin, int endMin, string* err) {
+bool Schedule::them_khung(unsigned mask_thu, int phut_bat_dau, int phut_ket_thuc, string* err) {
 
-    if (dayMask == 0 || (dayMask & ~ALL_DAYS_MASK) != 0) {
+    if (mask_thu == 0 || (mask_thu & ~ALL_DAYS_MASK) != 0) {
         StringUtils::gan(err, "Chua chon thu nao trong khung gio!");
         return false;
     }
-    bool validTime = startMin >= 0 && endMin >= 0 && startMin <= MAX_MINUTE && endMin <= MAX_MINUTE &&
-                     startMin % STEP_MINUTES == 0 && endMin % STEP_MINUTES == 0;
+    bool validTime = phut_bat_dau >= 0 && phut_ket_thuc >= 0 && phut_bat_dau <= MAX_MINUTE && phut_ket_thuc <= MAX_MINUTE &&
+                     phut_bat_dau % STEP_MINUTES == 0 && phut_ket_thuc % STEP_MINUTES == 0;
     if (!validTime) {
         StringUtils::gan(err, "Gio phai nam trong 00:00-23:45 va phut la 00, 15, 30 hoac 45!");
         return false;
     }
-    if (endMin <= startMin) {
+    if (phut_ket_thuc <= phut_bat_dau) {
         StringUtils::gan(err, "Gio ket thuc phai lon hon gio bat dau!");
         return false;
     }
 
-    ScheduleSlot slot = {dayMask, startMin, endMin};
-    for (const ScheduleSlot& s : entries) {
+    ScheduleSlot slot = {mask_thu, phut_bat_dau, phut_ket_thuc};
+    for (const ScheduleSlot& s : cac_khung) {
         if (hai_khung_trung(slot, s)){
-            StringUtils::gan(err, "Khung gio " + gio_thanh_chuoi(startMin) + "-" + gio_thanh_chuoi(endMin) +
-                                     " bi trung voi khung " + gio_thanh_chuoi(s.startMin) + "-" +
-                                     gio_thanh_chuoi(s.endMin) + " da them!");
+            StringUtils::gan(err, "Khung gio " + gio_thanh_chuoi(phut_bat_dau) + "-" + gio_thanh_chuoi(phut_ket_thuc) +
+                                     " bi trung voi khung " + gio_thanh_chuoi(s.phut_bat_dau) + "-" +
+                                     gio_thanh_chuoi(s.phut_ket_thuc) + " da them!");
             return false;
         }
     }
-    entries.push_back(slot);
+    cac_khung.push_back(slot);
     return true;
 }
 
 bool Schedule::xoa_khung(int index) {
     if (index < 0 || index >= so_khung()) return false;
-    entries.erase(entries.begin() + index);
+    cac_khung.erase(cac_khung.begin() + index);
     return true;
 }
 
-void Schedule::xoa_het() { entries.clear(); }
-int Schedule::so_khung() const { return (int)entries.size(); }
-bool Schedule::rong() const { return entries.empty(); }
-const ScheduleSlot& Schedule::lay_khung(int index) const { return entries.at(index); }
+void Schedule::xoa_het() { cac_khung.clear(); }
+int Schedule::so_khung() const { return (int)cac_khung.size(); }
+bool Schedule::rong() const { return cac_khung.empty(); }
+const ScheduleSlot& Schedule::lay_khung(int index) const { return cac_khung.at(index); }
 
 //check trung lich lop khac
 bool Schedule::trung_lich(const Schedule& other) const {
-    for (const ScheduleSlot& a : entries) {
-        for (const ScheduleSlot& b : other.entries) {
+    for (const ScheduleSlot& a : cac_khung) {
+        for (const ScheduleSlot& b : other.cac_khung) {
             if (hai_khung_trung(a, b)) return true;
         }
     }
@@ -147,9 +147,9 @@ bool Schedule::trung_lich(const Schedule& other) const {
 // "T2,T4 (18:00-20:00); CN (08:00-10:00)"
 string Schedule::chuoi_luu() const {
     string out;
-    for (const ScheduleSlot& s : entries) {
+    for (const ScheduleSlot& s : cac_khung) {
         if (!out.empty()) out += "; ";
-        out += noi_cac_thu(s.dayMask, DAY_CODES, ",") + " (" + gio_thanh_chuoi(s.startMin) + "-" + gio_thanh_chuoi(s.endMin) + ")";
+        out += noi_cac_thu(s.mask_thu, DAY_CODES, ",") + " (" + gio_thanh_chuoi(s.phut_bat_dau) + "-" + gio_thanh_chuoi(s.phut_ket_thuc) + ")";
     }
     return out;
 }
@@ -157,9 +157,9 @@ string Schedule::chuoi_luu() const {
 // "Thu 2, Thu 4: 18:00 - 20:00; Chu Nhat: 08:00 - 10:00"
 string Schedule::chuoi_hien_thi() const {
     string out;
-    for (const ScheduleSlot& s : entries) {
+    for (const ScheduleSlot& s : cac_khung) {
         if (!out.empty()) out += "; ";
-        out += noi_cac_thu(s.dayMask, DAY_NAMES, ", ") + ": " + gio_thanh_chuoi(s.startMin) + " - " + gio_thanh_chuoi(s.endMin);
+        out += noi_cac_thu(s.mask_thu, DAY_NAMES, ", ") + ": " + gio_thanh_chuoi(s.phut_bat_dau) + " - " + gio_thanh_chuoi(s.phut_ket_thuc);
     }
     return out;
 }
@@ -181,7 +181,7 @@ bool Schedule::doc_lich(const string& text, Schedule& out, string* err) {
 
         string error;
         unsigned mask = 0;
-        int startMin = 0, endMin = 0;
+        int phut_bat_dau = 0, phut_ket_thuc = 0;
         size_t open = part.find('(');
         size_t dash = part.find('-', open == string::npos ? 0 : open);
         size_t close = part.size() - 1;
@@ -195,13 +195,13 @@ bool Schedule::doc_lich(const string& text, Schedule& out, string* err) {
         else if (!doc_cac_thu(part.substr(0, open), mask, &error)) {
             // error da duoc ghi
         }
-        else if (!doc_gio(part.substr(open + 1, dash - open - 1), startMin) ||
-                   !doc_gio(part.substr(dash + 1, close - dash - 1), endMin)) {
+        else if (!doc_gio(part.substr(open + 1, dash - open - 1), phut_bat_dau) ||
+                   !doc_gio(part.substr(dash + 1, close - dash - 1), phut_ket_thuc)) {
             error = "Gio '" + part.substr(open + 1, close - open - 1) + "' khong hop le!\n"
                     "Phut phai la 00, 15, 30 hoac 45 (VD: 18:00-20:30)";
         }
         else {
-            out.them_khung(mask, startMin, endMin, &error);
+            out.them_khung(mask, phut_bat_dau, phut_ket_thuc, &error);
         }
 
         if (!error.empty()) {

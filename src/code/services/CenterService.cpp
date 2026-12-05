@@ -18,13 +18,13 @@ bool CenterService::nap_du_lieu() {
 
 namespace {
 
-// lop con chiem lich
+
 bool chiem_lich(const Class* c) {
-    const string& st = c->getStatus();
+    const string& st = c->get_trang_thai();
     return st == "AVAILABLE" || st == "PENDING" || st == "ACTIVE";
 }
 
-}  // namespace
+}  
 
 Class* CenterService::tim_trung_lich_gia_su(const string& tutorId, const Schedule& schedule) const {
     Node<Class*>* cur = classRepo.getAll().getHead();
@@ -42,9 +42,9 @@ Class* CenterService::tim_trung_lich_hoc_vien(const string& studentId, const Sch
     Node<Class*>* cur = classRepo.getAll().getHead();
     while (cur != nullptr) {
         Class* c = cur->data;
-        // hoc vien chi bi chiem lich boi lop PENDING / ACTIVE
+
         if (c->getStudentId() == studentId &&
-            (c->getStatus() == "PENDING" || c->getStatus() == "ACTIVE") &&
+            (c->get_trang_thai() == "PENDING" || c->get_trang_thai() == "ACTIVE") &&
             schedule.trung_lich(c->getSchedule())) {
             return c;
         }
@@ -53,7 +53,7 @@ Class* CenterService::tim_trung_lich_hoc_vien(const string& studentId, const Sch
     return nullptr;
 }
 
-// hoc vien & gia su
+
 
 bool CenterService::dam_bao_ho_so_hv(const string& id, const string& fullName,
                                          const string& phone, const string& email,
@@ -94,22 +94,24 @@ bool CenterService::dam_bao_ho_so_gs(const string& id, const string& fullName,
 bool CenterService::them_hoc_vien(Student* student) {
     if (student == nullptr) return false;
 
-    // kiem tra du lieu
-    if (!Validator::khong_rong(student->getFullName())) {
+
+    if (!Validator::khong_rong(student->get_ho_ten())) {
+        cout << "[Loi] Ten hoc vien khong duoc de trong!\n";
         return false;
     }
-    if (!Validator::sdt_hop_le(student->getPhone())) {
+    if (!Validator::sdt_hop_le(student->get_sdt())) {
+        cout << "[Loi] " << Validator::loi_sdt(student->get_sdt()) << "\n";
         return false;
     }
     if (!Validator::email_hop_le(student->getEmail())) {
         return false;
     }
 
-    // sinh ID neu chua co
+
     if (student->getId().empty()) {
         student->setId(IdGenerator::generateStudentId());
     } else {
-        // dong bo bo dem de khong trung ID
+
         IdGenerator::dong_bo_ma(student->getId());
     }
 
@@ -122,21 +124,24 @@ bool CenterService::them_hoc_vien(Student* student) {
 bool CenterService::them_gia_su(Tutor* tutor) {
     if (tutor == nullptr) return false;
 
-    // kiem tra du lieu
-    if (!Validator::khong_rong(tutor->getFullName())) {
+
+    if (!Validator::khong_rong(tutor->get_ho_ten())) {
+        cout << "[Loi] Ten gia su khong duoc de trong!\n";
         return false;
     }
-    if (!Validator::sdt_hop_le(tutor->getPhone())) {
+    if (!Validator::sdt_hop_le(tutor->get_sdt())) {
+        cout << "[Loi] " << Validator::loi_sdt(tutor->get_sdt()) << "\n";
         return false;
     }
     if (!Validator::email_hop_le(tutor->getEmail())) {
         return false;
     }
-    if (!Validator::kinh_nghiem_hop_le(tutor->getExpYears())) {
+    if (!Validator::kinh_nghiem_hop_le(tutor->get_so_nam_kn())) {
+        cout << "[Loi] So nam kinh nghiem phai >= 0!\n";
         return false;
     }
 
-    // sinh ID neu chua co
+
     if (tutor->getId().empty()) {
         tutor->setId(IdGenerator::generateTutorId());
     } else {
@@ -151,7 +156,7 @@ bool CenterService::them_gia_su(Tutor* tutor) {
 
 namespace {
 
-// kiem tra phan chung cua ho so, tra ve "" neu hop le
+
 string kiem_tra_ho_so(const string& fullName, const string& phone, const string& email,
                              const string& gender, const string& dob) {
     if (!Validator::khong_rong(fullName)) return "Ho va ten khong duoc de trong!";
@@ -167,7 +172,7 @@ string kiem_tra_ho_so(const string& fullName, const string& phone, const string&
     return "";
 }
 
-}  // namespace
+} 
 
 bool CenterService::sua_ho_so_hv(const string& id, const StudentProfile& p, string* outError) {
     Student* st = tim_hoc_vien(id);
@@ -175,23 +180,23 @@ bool CenterService::sua_ho_so_hv(const string& id, const StudentProfile& p, stri
         StringUtils::gan(outError, "Khong tim thay Hoc vien " + id + "!");
         return false;
     }
-    string err = kiem_tra_ho_so(p.fullName, p.phone, p.email, p.gender, p.dateOfBirth);
-    if (err.empty() && p.budget < 0) err = "Hoc phi mong muon khong duoc am!";
+    string err = kiem_tra_ho_so(p.ho_ten, p.sdt, p.email, p.gioi_tinh, p.ngay_sinh);
+    if (err.empty() && p.ngan_sach < 0) err = "Hoc phi mong muon khong duoc am!";
     if (!err.empty()) {
         StringUtils::gan(outError, err);
         return false;
     }
 
-    st->setFullName(p.fullName);
-    st->setPhone(p.phone);
+    st->set_ho_ten(p.ho_ten);
+    st->set_sdt(p.sdt);
     st->setEmail(p.email);
-    st->setAddress(p.address);
-    st->setGender(p.gender);
-    st->setDateOfBirth(p.dateOfBirth);
-    st->setGrade(p.grade);
-    st->setSubjects(p.subjects);
+    st->set_dia_chi(p.dia_chi);
+    st->set_gioi_tinh(p.gioi_tinh);
+    st->set_ngay_sinh(p.ngay_sinh);
+    st->set_khoi_lop(p.khoi_lop);
+    st->set_mon_hoc(p.mon_hoc);
     st->setSchedule(p.schedule);
-    st->setBudget(p.budget);
+    st->set_ngan_sach(p.ngan_sach);
     studentRepo.update(st);
     return true;
 }
@@ -202,24 +207,24 @@ bool CenterService::sua_ho_so_gs(const string& id, const TutorProfile& p, string
         StringUtils::gan(outError, "Khong tim thay Gia su " + id + "!");
         return false;
     }
-    string err = kiem_tra_ho_so(p.fullName, p.phone, p.email, p.gender, p.dateOfBirth);
-    if (err.empty() && !Validator::kinh_nghiem_hop_le(p.expYears)) err = "So nam kinh nghiem phai >= 0!";
+    string err = kiem_tra_ho_so(p.ho_ten, p.sdt, p.email, p.gioi_tinh, p.ngay_sinh);
+    if (err.empty() && !Validator::kinh_nghiem_hop_le(p.so_nam_kn)) err = "So nam kinh nghiem phai >= 0!";
     if (!err.empty()) {
         StringUtils::gan(outError, err);
         return false;
     }
 
-    tu->setFullName(p.fullName);
-    tu->setPhone(p.phone);
+    tu->set_ho_ten(p.ho_ten);
+    tu->set_sdt(p.sdt);
     tu->setEmail(p.email);
-    tu->setAddress(p.address);
-    tu->setGender(p.gender);
-    tu->setDateOfBirth(p.dateOfBirth);
-    tu->setSubjects(p.subjects);
-    tu->setQualification(p.qualification);
-    tu->setAchievements(p.achievements);
+    tu->set_dia_chi(p.dia_chi);
+    tu->set_gioi_tinh(p.gioi_tinh);
+    tu->set_ngay_sinh(p.ngay_sinh);
+    tu->set_mon_hoc(p.mon_hoc);
+    tu->set_trinh_do(p.trinh_do);
+    tu->set_thanh_tich(p.thanh_tich);
     tu->setSchedule(p.schedule);
-    tu->setExpYears(p.expYears);
+    tu->set_so_nam_kn(p.so_nam_kn);
     tutorRepo.update(tu);
     return true;
 }
@@ -232,7 +237,6 @@ Tutor* CenterService::tim_gia_su(const string& id) const {
     return tutorRepo.findById(id);
 }
 
-// gia su mo ca
 
 bool CenterService::mo_lop(const string& tutorId, const string& subject,
                                    const string& schedule, double tuitionFee,
@@ -277,7 +281,7 @@ bool CenterService::mo_lop(const string& tutorId, const string& subject,
     Class* conflict = tim_trung_lich_gia_su(tutorId, parsed);
     if (conflict != nullptr) {
         string msg = "Lich bi trung voi ca " + conflict->getClassId() + " (" +
-                     conflict->getSubject() + ": " + conflict->getSchedule().chuoi_luu() + ") cua ban!";
+                     conflict->get_mon_hoc() + ": " + conflict->getSchedule().chuoi_luu() + ") cua ban!";
         StringUtils::gan(outError, msg);
         return false;
     }
@@ -308,7 +312,7 @@ bool CenterService::dang_ky_lop(const string& studentId, const string& classId,
         return false;
     }
 
-    if (cls->getStatus() != "AVAILABLE") {
+    if (cls->get_trang_thai() != "AVAILABLE") {
         StringUtils::gan(outError, "Ca hoc " + classId + " da duoc nguoi khac chon hoac dang hoat dong!");
         return false;
     }
@@ -317,14 +321,14 @@ bool CenterService::dang_ky_lop(const string& studentId, const string& classId,
     Class* conflict = tim_trung_lich_hoc_vien(studentId, cls->getSchedule());
     if (conflict != nullptr) {
         string msg = "Lich bi trung voi lop " + conflict->getClassId() + " (" +
-                     conflict->getSubject() + ": " + conflict->getSchedule().chuoi_luu() + ") ban da dang ky!";
+                     conflict->get_mon_hoc() + ": " + conflict->getSchedule().chuoi_luu() + ") ban da dang ky!";
         StringUtils::gan(outError, msg);
         return false;
     }
 
     // chuyen PENDING va gan hoc vien
     cls->setStudentId(studentId);
-    cls->setStatus("PENDING");
+    cls->set_trang_thai("PENDING");
 
     classRepo.update(cls);
     return true;
@@ -342,25 +346,26 @@ bool CenterService::duyet_lop(const string& tutorId, const string& classId) {
         return false;
     }
 
-    if (cls->getStatus() != "PENDING") {
+    if (cls->get_trang_thai() != "PENDING") {
+        cout << "[Loi] Lop hoc " << classId << " khong o trang thai cho duyet (PENDING)!\n";
         return false;
     }
 
     // tao hop dong
     string contractId = IdGenerator::generateContractId();
     Contract* newContract = new Contract(contractId, tutorId, cls->getStudentId(),
-                                        cls->getStartDate(), cls->getEndDate(),
-                                        cls->getSubject(), "Active");
+                                        cls->get_ngay_bat_dau(), cls->get_ngay_ket_thuc(),
+                                        cls->get_mon_hoc(), "Active");
     contractRepo.add(newContract);
 
     // kich hoat lop
     cls->setContractId(contractId);
-    cls->setStatus("ACTIVE");
+    cls->set_trang_thai("ACTIVE");
 
     // danh dau hoc vien da co gia su
     Student* st = tim_hoc_vien(cls->getStudentId());
     if (st != nullptr) {
-        st->setHasTutor(true);
+        st->set_co_gia_su(true);
         studentRepo.update(st);
     }
 
@@ -378,13 +383,14 @@ bool CenterService::tu_choi_lop(const string& tutorId, const string& classId) {
         return false;
     }
 
-    if (cls->getStatus() != "PENDING") {
+    if (cls->get_trang_thai() != "PENDING") {
+        cout << "[Loi] Lop hoc " << classId << " khong o trang thai cho duyet!\n";
         return false;
     }
 
     // bo hoc vien, mo lai ca
     cls->setStudentId("");
-    cls->setStatus("AVAILABLE");
+    cls->set_trang_thai("AVAILABLE");
 
     classRepo.update(cls);
     return true;
@@ -401,9 +407,9 @@ bool CenterService::xoa_lop_trong(const string& tutorId, const string& classId, 
         return false;
     }
     // chi xoa lop chua lien quan toi hoc vien nao
-    if (cls->getStatus() != "AVAILABLE") {
+    if (cls->get_trang_thai() != "AVAILABLE") {
         StringUtils::gan(outError, "Chi xoa duoc lop trong (AVAILABLE), lop " + classId +
-                                      " dang o trang thai " + cls->getStatus() + "!");
+                                      " dang o trang thai " + cls->get_trang_thai() + "!");
         return false;
     }
     classRepo.remove(classId);
@@ -420,13 +426,13 @@ bool CenterService::rut_dang_ky(const string& studentId, const string& classId, 
         StringUtils::gan(outError, "Ban khong dang ky lop " + classId + "!");
         return false;
     }
-    if (cls->getStatus() != "PENDING") {
+    if (cls->get_trang_thai() != "PENDING") {
         StringUtils::gan(outError, "Chi rut duoc lop dang cho duyet (PENDING)!");
         return false;
     }
     // tra lop ve trong cho nguoi khac
     cls->setStudentId("");
-    cls->setStatus("AVAILABLE");
+    cls->set_trang_thai("AVAILABLE");
     classRepo.update(cls);
     return true;
 }
@@ -454,30 +460,33 @@ Contract* CenterService::tim_hop_dong_cua(const string& personId, const string& 
         StringUtils::gan(outError, "Ban khong phai mot ben cua hop dong " + contractId + "!");
         return nullptr;
     }
-    if (ct->getStatus() != status) {
+    if (ct->get_trang_thai() != status) {
         StringUtils::gan(outError, "Hop dong " + contractId + " dang o trang thai " +
-                                      ct->getStatus() + ", can " + status + "!");
+                                      ct->get_trang_thai() + ", can " + status + "!");
         return nullptr;
     }
     return ct;
 }
 
 void CenterService::ket_thuc_hop_dong(Contract* ct) {
-    ct->setStatus("Ended");
-    ct->setEndedOn(Validator::hom_nay());
+    ct->set_trang_thai("Ended");
+    ct->set_ngay_da_ket_thuc(Validator::hom_nay());
     contractRepo.update(ct);
 
     // lop cua hop dong: luu lich su, giai phong lich
-    for (Class* c : classRepo.toVector()) {
-        if (c->getContractId() == ct->getContractId() && c->getStatus() == "ACTIVE") {
-            c->setStatus("ENDED");
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
+        if (c->getContractId() == ct->getContractId() && c->get_trang_thai() == "ACTIVE") {
+            c->set_trang_thai("ENDED");
             classRepo.update(c);
         }
+        cur = cur->next;
     }
 
     Student* st = tim_hoc_vien(ct->getStudentId());
     if (st != nullptr) {
-        st->setHasTutor(con_hop_dong_mo(st->getId()));
+        st->set_co_gia_su(con_hop_dong_mo(st->getId()));
         studentRepo.update(st);
     }
 }
@@ -492,9 +501,9 @@ bool CenterService::yeu_cau_ket_thuc(const string& personId, const string& contr
     Contract* ct = tim_hop_dong_cua(personId, contractId, "Active", outError);
     if (ct == nullptr) return false;
 
-    ct->setStatus("EndRequested");
-    ct->setRequestedBy(personId);
-    ct->setEndReason(why);
+    ct->set_trang_thai("EndRequested");
+    ct->set_nguoi_yeu_cau(personId);
+    ct->set_ly_do_ket_thuc(why);
     contractRepo.update(ct);
     return true;
 }
@@ -503,7 +512,7 @@ bool CenterService::dong_y_ket_thuc(const string& personId, const string& contra
     Contract* ct = tim_hop_dong_cua(personId, contractId, "EndRequested", outError);
     if (ct == nullptr) return false;
     // nguoi yeu cau khong tu dong y
-    if (ct->getRequestedBy() == personId) {
+    if (ct->get_nguoi_yeu_cau() == personId) {
         StringUtils::gan(outError, "Can ben con lai dong y ket thuc hop dong!");
         return false;
     }
@@ -515,9 +524,9 @@ bool CenterService::huy_yeu_cau_ket_thuc(const string& personId, const string& c
     Contract* ct = tim_hop_dong_cua(personId, contractId, "EndRequested", outError);
     if (ct == nullptr) return false;
     // nguoi yeu cau rut lai, hoac ben con lai tu choi
-    ct->setStatus("Active");
-    ct->setRequestedBy("");
-    ct->setEndReason("");
+    ct->set_trang_thai("Active");
+    ct->set_nguoi_yeu_cau("");
+    ct->set_ly_do_ket_thuc("");
     contractRepo.update(ct);
     return true;
 }
@@ -528,21 +537,24 @@ bool CenterService::admin_ket_thuc(const string& contractId, const string& reaso
         StringUtils::gan(outError, "Khong tim thay Hop dong " + contractId + "!");
         return false;
     }
-    if (ct->getStatus() != "Active" && ct->getStatus() != "EndRequested") {
+    if (ct->get_trang_thai() != "Active" && ct->get_trang_thai() != "EndRequested") {
         StringUtils::gan(outError, "Hop dong " + contractId + " da ket thuc!");
         return false;
     }
     string why = StringUtils::trim(reason);
-    ct->setRequestedBy("ADMIN");
-    ct->setEndReason(why.empty() ? "Admin ket thuc" : why);
+    ct->set_nguoi_yeu_cau("ADMIN");
+    ct->set_ly_do_ket_thuc(why.empty() ? "Admin ket thuc" : why);
     ket_thuc_hop_dong(ct);
     return true;
 }
 
 bool CenterService::con_hop_dong_mo(const string& personId) const {
-    for (Contract* ct : contractRepo.toVector()) {
+    Node<Contract*>* cur = contractRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool party = ct->getTutorId() == personId || ct->getStudentId() == personId;
-        if (party && (ct->getStatus() == "Active" || ct->getStatus() == "EndRequested")) return true;
+        if (party && (ct->get_trang_thai() == "Active" || ct->get_trang_thai() == "EndRequested")) return true;
+        cur = cur->next;
     }
     return false;
 }
@@ -552,65 +564,74 @@ bool CenterService::con_hop_dong_mo(const string& personId) const {
 namespace {
 
 // dem hop dong da ket thuc cua 1 nguoi
-int dem_hop_dong_da_ket_thuc(const vector<Contract*>& contracts, const string& personId) {
+int dem_hop_dong_da_ket_thuc(const DoublyLinkedList<Contract*>& contracts, const string& personId) {
     int n = 0;
-    for (Contract* ct : contracts) {
+    Node<Contract*>* cur = contracts.getHead();
+    while (cur != nullptr) {
+        Contract* ct = cur->data;
         bool party = ct->getTutorId() == personId || ct->getStudentId() == personId;
-        if (party && ct->getStatus() == "Ended") n++;
+        if (party && ct->get_trang_thai() == "Ended") n++;
+        cur = cur->next;
     }
     return n;
 }
 
 }  // namespace
 
-DeleteImpact CenterService::xem_truoc_xoa_hv(const string& id) const {
-    DeleteImpact impact;
+AnhHuongXoa CenterService::xem_truoc_xoa_hv(const string& id) const {
+    AnhHuongXoa impact;
     if (tim_hoc_vien(id) == nullptr) {
-        impact.reason = "Khong tim thay Hoc vien " + id + "!";
+        impact.ly_do = "Khong tim thay Hoc vien " + id + "!";
         return impact;
     }
     if (con_hop_dong_mo(id)) {
-        impact.reason = "Hoc vien " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
+        impact.ly_do = "Hoc vien " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
         return impact;
     }
-    for (Class* c : classRepo.toVector()) {
-        if (c->getStudentId() == id && c->getStatus() == "PENDING") impact.releasedClasses.push_back(c->getClassId());
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
+        if (c->getStudentId() == id && c->get_trang_thai() == "PENDING") impact.lop_tra_lai.push_back(c->getClassId());
+        cur = cur->next;
     }
-    impact.keptHistory = dem_hop_dong_da_ket_thuc(contractRepo.toVector(), id);
-    impact.allowed = true;
+    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.getAll(), id);
+    impact.cho_phep = true;
     return impact;
 }
 
-DeleteImpact CenterService::xem_truoc_xoa_gs(const string& id) const {
-    DeleteImpact impact;
+AnhHuongXoa CenterService::xem_truoc_xoa_gs(const string& id) const {
+    AnhHuongXoa impact;
     if (tim_gia_su(id) == nullptr) {
-        impact.reason = "Khong tim thay Gia su " + id + "!";
+        impact.ly_do = "Khong tim thay Gia su " + id + "!";
         return impact;
     }
     if (con_hop_dong_mo(id)) {
-        impact.reason = "Gia su " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
+        impact.ly_do = "Gia su " + id + " con hop dong dang hieu luc, can ket thuc hop dong truoc!";
         return impact;
     }
-    for (Class* c : classRepo.toVector()) {
-        bool open = c->getStatus() == "AVAILABLE" || c->getStatus() == "PENDING";
-        if (c->getTutorId() == id && open) impact.deletedClasses.push_back(c->getClassId());
+    Node<Class*>* cur = classRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Class* c = cur->data;
+        bool open = c->get_trang_thai() == "AVAILABLE" || c->get_trang_thai() == "PENDING";
+        if (c->getTutorId() == id && open) impact.lop_bi_xoa.push_back(c->getClassId());
+        cur = cur->next;
     }
-    impact.keptHistory = dem_hop_dong_da_ket_thuc(contractRepo.toVector(), id);
-    impact.allowed = true;
+    impact.so_hop_dong_giu_lai = dem_hop_dong_da_ket_thuc(contractRepo.getAll(), id);
+    impact.cho_phep = true;
     return impact;
 }
 
 void CenterService::tra_lop_cua_hv(const string& id) {
-    for (const string& classId : xem_truoc_xoa_hv(id).releasedClasses) {
+    for (const string& classId : xem_truoc_xoa_hv(id).lop_tra_lai) {
         Class* c = classRepo.findById(classId);
         c->setStudentId("");
-        c->setStatus("AVAILABLE");
+        c->set_trang_thai("AVAILABLE");
         classRepo.update(c);
     }
 }
 
 void CenterService::xoa_lop_mo_cua_gs(const string& id) {
-    for (const string& classId : xem_truoc_xoa_gs(id).deletedClasses) classRepo.remove(classId);
+    for (const string& classId : xem_truoc_xoa_gs(id).lop_bi_xoa) classRepo.remove(classId);
 }
 
 bool CenterService::xoa_ho_so_hv(const string& id) {

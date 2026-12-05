@@ -12,41 +12,41 @@ private:
     string contractId;
     string studentId;
     string tutorId;
-    string subject;
-    Schedule schedule;  // lich da phan tich, doc / ghi tep bang chuoi_luu / doc_lich
-    string startDate;
-    string endDate;
-    string status;
-    double tuitionFee;
+    string mon_hoc;
+    Schedule schedule;  
+    string ngay_bat_dau;
+    string ngay_ket_thuc;
+    string trang_thai;
+    double hoc_phi;
 
 public:
     Class();
     Class(const string& classId, const string& contractId, const string& studentId,
-          const string& tutorId, const string& subject, const Schedule& schedule,
-          const string& startDate, const string& endDate, const string& status,
-          double tuitionFee);
+          const string& tutorId, const string& mon_hoc, const Schedule& schedule,
+          const string& ngay_bat_dau, const string& ngay_ket_thuc, const string& trang_thai,
+          double hoc_phi);
 
     string getClassId() const;
     string getContractId() const;
     string getStudentId() const;
     string getTutorId() const;
-    string getSubject() const;
+    string get_mon_hoc() const;
     const Schedule& getSchedule() const;
-    string getStartDate() const;
-    string getEndDate() const;
-    string getStatus() const;
-    double getTuitionFee() const;
+    string get_ngay_bat_dau() const;
+    string get_ngay_ket_thuc() const;
+    string get_trang_thai() const;
+    double get_hoc_phi() const;
 
     void setClassId(const string& id);
     void setContractId(const string& id);
     void setStudentId(const string& id);
     void setTutorId(const string& id);
-    void setSubject(const string& sub);
+    void set_mon_hoc(const string& sub);
     void setSchedule(const Schedule& sch);
-    void setStartDate(const string& start);
-    void setEndDate(const string& end);
-    void setStatus(const string& st);
-    void setTuitionFee(double fee);
+    void set_ngay_bat_dau(const string& start);
+    void set_ngay_ket_thuc(const string& end);
+    void set_trang_thai(const string& st);
+    void set_hoc_phi(double fee);
 
     void display() const;
 };

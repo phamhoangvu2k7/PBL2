@@ -15,7 +15,6 @@ private:
 public:
     explicit AuthService(AccountRepository& accounts);
 
-    // cap ma SV / GS ngay khi tao, tra ma qua outPersonId
     bool registerAccount(const string& username, const string& password,
                          const string& role, const string& fullName = "",
                          const string& phone = "", const string& email = "",
@@ -25,7 +24,6 @@ public:
 
     void logout();
 
-    // trang thai dang nhap
     bool da_dang_nhap() const;
     Account* tai_khoan_hien_tai() const;
     string vai_tro_hien_tai() const;
@@ -36,16 +34,14 @@ public:
 
     bool username_ton_tai(const string& username) const;
 
-    // xoa tai khoan theo ma SV / GS
-    vector<string> tai_khoan_cua(const string& personId) const;  // username
-    // khong xoa Admin va nguoi dang dang nhap
+    vector<string> tai_khoan_cua(const string& personId) const; 
+
     bool co_the_xoa_tai_khoan(const string& personId, string* outError = nullptr) const;
     bool xoa_tai_khoan_cua(const string& personId, string* outError = nullptr);
 
-    // luu tai khoan ra file (goi sau khi sua thong tin tai khoan)
     bool luu_file() const { return accountRepo.save(); }
 
-    vector<Account*> ds_tai_khoan() const { return accountRepo.toVector(); }
+    const DoublyLinkedList<Account*>& ds_tai_khoan() const { return accountRepo.getAll(); }
 };
 
 #endif
