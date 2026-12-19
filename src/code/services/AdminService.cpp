@@ -25,12 +25,12 @@ bool AdminService::xoa_nguoi(const string& id, bool isTutor, string* outError) {
         return false;
     }
 
-    // 1. lop
+    // lop
     if (isTutor) center.xoa_lop_mo_cua_gs(id);
     else center.tra_lop_cua_hv(id);
-    // 2. tai khoan truoc ho so: neu dung giua chung, DongBoProfile khong tao lai ho so rong
+    // tai khoan 
     if (!auth.xoa_tai_khoan_cua(id, outError)) return false;
-    // 3. ho so
+    // ho so
     bool removed = isTutor ? center.xoa_ho_so_gs(id) : center.xoa_ho_so_hv(id);
     if (!removed) StringUtils::gan(outError, "Khong xoa duoc ho so " + id + "!");
     return removed;

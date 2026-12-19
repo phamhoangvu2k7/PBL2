@@ -16,7 +16,7 @@ class SchedulePicker : public QWidget {
     Q_OBJECT
 
 public:
-    explicit SchedulePicker(QWidget* parent = nullptr);
+    SchedulePicker(QWidget* parent = nullptr);
 
     bool getSchedule(Schedule& out, QString* error = nullptr) const;
 

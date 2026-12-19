@@ -4,7 +4,6 @@
 
 
 bool Validator::tach_ngay(const string& date, int& day, int& month, int& year) {
-    // dang dd/mm/yyyy
     if (date.length() < 8 || date.length() > 10) return false;
 
     size_t slash1 = date.find('/');
@@ -38,8 +37,6 @@ int Validator::so_ngay_trong_thang(int month, int year) {
     if (month >= 1 && month <= 12) return days[month];
     return 0;
 }
-
-// kiem tra thong tin ca nhan
 
 bool Validator::sdt_hop_le(const string& phone) {
     if (phone.length() != 10) return false;
@@ -126,7 +123,6 @@ bool Validator::ten_hop_le(const string& name) {
     if (name.empty()) return false;
     for (char c : name) {
         if (!isalpha(c) && c != ' ' && (unsigned char)c < 128) {
-            // cho phep chu co dau (byte > 127) va dau cach
             return false;
         }
     }

@@ -16,15 +16,10 @@ bool CenterService::nap_du_lieu() {
     return found;
 }
 
-namespace {
-
-
 bool chiem_lich(const Class* c) {
     const string& st = c->get_trang_thai();
     return st == "AVAILABLE" || st == "PENDING" || st == "ACTIVE";
 }
-
-}  
 
 Class* CenterService::tim_trung_lich_gia_su(const string& tutorId, const Schedule& schedule) const {
     Node<Class*>* cur = classRepo.getAll().getHead();
@@ -154,9 +149,6 @@ bool CenterService::them_gia_su(Tutor* tutor) {
     return tutorRepo.add(tutor);
 }
 
-namespace {
-
-
 string kiem_tra_ho_so(const string& fullName, const string& phone, const string& email,
                              const string& gender, const string& dob) {
     if (!Validator::khong_rong(fullName)) return "Ho va ten khong duoc de trong!";
@@ -171,8 +163,6 @@ string kiem_tra_ho_so(const string& fullName, const string& phone, const string&
     if (!dob.empty() && !Validator::ngay_hop_le(dob)) return Validator::loi_ngay(dob);
     return "";
 }
-
-} 
 
 bool CenterService::sua_ho_so_hv(const string& id, const StudentProfile& p, string* outError) {
     Student* st = tim_hoc_vien(id);
@@ -286,7 +276,6 @@ bool CenterService::mo_lop(const string& tutorId, const string& subject,
         return false;
     }
 
-    // sinh ma lop, luu lich da phan tich
     string classId = IdGenerator::generateClassId();
     if (outClassId != nullptr) *outClassId = classId;
 
@@ -561,7 +550,6 @@ bool CenterService::con_hop_dong_mo(const string& personId) const {
 
 // xoa ho so
 
-namespace {
 
 // dem hop dong da ket thuc cua 1 nguoi
 int dem_hop_dong_da_ket_thuc(const DoublyLinkedList<Contract*>& contracts, const string& personId) {
@@ -576,7 +564,6 @@ int dem_hop_dong_da_ket_thuc(const DoublyLinkedList<Contract*>& contracts, const
     return n;
 }
 
-}  // namespace
 
 AnhHuongXoa CenterService::xem_truoc_xoa_hv(const string& id) const {
     AnhHuongXoa impact;

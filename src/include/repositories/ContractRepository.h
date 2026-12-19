@@ -6,7 +6,7 @@
 
 class ContractRepository : public Repository<Contract> {
 public:
-    explicit ContractRepository(const string& file = "") : Repository<Contract>(file) {}
+    ContractRepository(const string& file = "") : Repository<Contract>(file) {}
 
 protected:
     string idOf(const Contract& item) const override;
