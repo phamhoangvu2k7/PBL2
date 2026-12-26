@@ -2,7 +2,7 @@
 #define DOUBLY_LINKED_LIST_H
 
 #include <iostream>
-#include <stdexcept> //Exception Handling
+#include <stdexcept> 
 using namespace std;
 
 template <typename T>

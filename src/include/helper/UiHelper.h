@@ -17,6 +17,8 @@ public:
     static QTableWidgetItem* o_bang(const QString& text);
 
     static QTableWidgetItem* o_link_gia_su(const QString& text, const std::string& tutorId);
+
+    static QTableWidgetItem* o_link_hoc_vien(const QString& text, const std::string& studentId);
 };
 
 #endif

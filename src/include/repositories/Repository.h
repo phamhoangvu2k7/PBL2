@@ -34,13 +34,28 @@ protected:
     virtual void onRemove(T*) {}  // lop con go bang bam phu
 
 public:
-    explicit Repository(const string& file) : filePath(file) {}
+    Repository(const string& file) : filePath(file) {}
 
     virtual ~Repository() {
         for (Node<T*>* cur = items.getHead(); cur != nullptr; cur = cur->next) delete cur->data;
     }
 
-    //Save 
+    // luu xuong file
+    bool save() const {
+        if (filePath.empty()) return false;
+        vector<string> lines;
+        for (Node<T*>* cur = items.getHead(); cur != nullptr; cur = cur->next)
+            lines.push_back(RecordFile::noi_cot(toRecord(*cur->data)));
+        return RecordFile::ghi_file(filePath, lines);
+    }
+
+    T* findById(const string& id) const {
+        T* result = nullptr;
+        index.find(id, result);
+        return result;
+    }
+
+    //Add
     bool add(T* item) {
         if (item == nullptr || !put(item)) return false;
         save();
@@ -64,11 +79,6 @@ public:
         return true;
     }
 
-    T* findById(const string& id) const {
-        T* result = nullptr;
-        index.find(id, result);
-        return result;
-    }
 
     //get data
     const DoublyLinkedList<T*>& getAll() const {
@@ -76,12 +86,6 @@ public:
     }
 
     int size() const { return items.getSize(); }
-
-    vector<T*> toVector() const {
-        vector<T*> out;
-        for (Node<T*>* cur = items.getHead(); cur != nullptr; cur = cur->next) out.push_back(cur->data);
-        return out;
-    }
 
     //doc file luu vao ctdl
     bool load() {
@@ -93,15 +97,6 @@ public:
             if (item != nullptr && !put(item)) delete item;
         }
         return true;
-    }
-
-    // luu xuong file
-    bool save() const {
-        if (filePath.empty()) return false;
-        vector<string> lines;
-        for (Node<T*>* cur = items.getHead(); cur != nullptr; cur = cur->next)
-            lines.push_back(RecordFile::noi_cot(toRecord(*cur->data)));
-        return RecordFile::ghi_file(filePath, lines);
     }
 };
 

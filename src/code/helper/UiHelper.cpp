@@ -24,3 +24,14 @@ QTableWidgetItem* UiHelper::o_link_gia_su(const QString& text, const std::string
     item->setToolTip("Click de xem ho so gia su");
     return item;
 }
+
+QTableWidgetItem* UiHelper::o_link_hoc_vien(const QString& text, const std::string& studentId) {
+    QTableWidgetItem* item = new QTableWidgetItem(text);
+    item->setData(Qt::UserRole, sang_qstring(studentId));
+    item->setForeground(QColor("#1e2b4a"));
+    QFont f = item->font();
+    f.setUnderline(true);
+    item->setFont(f);
+    item->setToolTip("Click de xem ho so hoc vien");
+    return item;
+}

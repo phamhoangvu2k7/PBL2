@@ -1,10 +1,7 @@
 #include "../../include/services/DemoData.h"
 
-namespace {
-// addStudent/addTutor khong giai phong con tro khi loi nen tu xoa
 void them_hv_hoac_huy(CenterService& sv, Student* s) { if (!sv.them_hoc_vien(s)) delete s; }
 void them_gs_hoac_huy(CenterService& sv, Tutor* t)     { if (!sv.them_gia_su(t)) delete t; }
-}
 
 void tao_du_lieu_mau(CenterService& service) {
     them_hv_hoac_huy(service, new Student("SV001", "Nguyen Van An", "12", "0901234567",
@@ -21,7 +18,6 @@ void tao_du_lieu_mau(CenterService& service) {
                                       "102 Dien Bien Phu", "Nu", "10/05/1999",
                                       "Toan,Hoa", "Dai hoc Su Pham", 2, 130000, "T3,T5,T7"));
 
-    // lich nhieu khung: "T2,T4 (18:00-20:00); T6 (...)"
     service.mo_lop("GS001", "Toan 12", "T2,T4 (18:00-20:00)", 150000, "01/11/2026", "31/01/2027");
     service.mo_lop("GS001", "Toan 12", "T3,T5 (19:00-21:00)", 150000, "01/11/2026", "31/01/2027");
     service.mo_lop("GS002", "Toan 11", "T7,CN (08:00-10:00)", 130000, "05/11/2026", "05/02/2027");

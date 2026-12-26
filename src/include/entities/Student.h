@@ -5,34 +5,34 @@
 
 class Student : public Person {
 private:
-    string grade;
-    string subjects;
+    string khoi_lop;
+    string mon_hoc;
     string schedule;
-    double budget;
-    bool hasTutor;
-    string registeredClasses;
+    double ngan_sach;
+    bool co_gia_su;
+    string lop_da_dang_ky;
 
 public:
     Student();
-    Student(const string& id, const string& fullName, const string& grade,
-            const string& phone, const string& email, const string& address,
-            const string& gender, const string& dateOfBirth, const string& subjects,
-            const string& schedule, double budget = 0.0, bool hasTutor = false,
-            const string& registeredClasses = "");
+    Student(const string& id, const string& ho_ten, const string& khoi_lop,
+            const string& sdt, const string& email, const string& dia_chi,
+            const string& gioi_tinh, const string& ngay_sinh, const string& mon_hoc,
+            const string& schedule, double ngan_sach = 0.0, bool co_gia_su = false,
+            const string& lop_da_dang_ky = "");
 
-    string getGrade() const;
-    string getSubjects() const;
+    string get_khoi_lop() const;
+    string get_mon_hoc() const;
     string getSchedule() const;
-    double getBudget() const;
-    bool getHasTutor() const;
-    string getRegisteredClasses() const;
+    double get_ngan_sach() const;
+    bool get_co_gia_su() const;
+    string get_lop_da_dang_ky() const;
 
-    void setGrade(const string& grade);
-    void setSubjects(const string& subjects);
+    void set_khoi_lop(const string& khoi_lop);
+    void set_mon_hoc(const string& mon_hoc);
     void setSchedule(const string& schedule);
-    void setBudget(double budget);
-    void setHasTutor(bool hasTutor);
-    void setRegisteredClasses(const string& classes);
+    void set_ngan_sach(double ngan_sach);
+    void set_co_gia_su(bool co_gia_su);
+    void set_lop_da_dang_ky(const string& classes);
 
     void display() const override;
 };

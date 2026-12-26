@@ -6,7 +6,7 @@
 
 class StudentRepository : public Repository<Student> {
 public:
-    explicit StudentRepository(const string& file = "") : Repository<Student>(file) {}
+    StudentRepository(const string& file = "") : Repository<Student>(file) {}
 
 protected:
     string idOf(const Student& item) const override;

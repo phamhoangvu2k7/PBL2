@@ -6,7 +6,7 @@
 
 class AccountRepository : public Repository<Account> {
 public:
-    explicit AccountRepository(const string& file = "") : Repository<Account>(file) {}
+    AccountRepository(const string& file = "") : Repository<Account>(file) {}
 
     Account* findByUsername(const string& username) const;
 

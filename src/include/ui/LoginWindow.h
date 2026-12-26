@@ -14,7 +14,7 @@ class LoginWindow : public QDialog {
     Q_OBJECT
 
 public:
-    explicit LoginWindow(AuthService& auth, QWidget* parent = nullptr);
+    LoginWindow(AuthService& auth, QWidget* parent = nullptr);
     ~LoginWindow();
 
 
@@ -23,7 +23,6 @@ private:
 
     QStackedWidget* stackedWidget;
 
-    // trang dang nhap
     QLineEdit*   loginUsernameInput;
     QLineEdit*   loginPasswordInput;
     QLabel*      loginErrorLabel;
@@ -31,14 +30,12 @@ private:
     QPushButton* btnGoRegister;
     QPushButton* btnGuest;
 
-    // trang dang ky
     QLineEdit*   regUsernameInput;
-    QLineEdit*   regFullNameInput;  // ten that
+    QLineEdit*   regFullNameInput;
     QLineEdit*   regPhoneInput;
     QLineEdit*   regEmailInput;
     QLineEdit*   regPasswordInput;
     QLineEdit*   regConfirmInput;
-    // ma dinh danh tu sinh, khong co o nhap
     QComboBox*   regRoleCombo;
     QLabel*      regErrorLabel;
     QPushButton* btnRegister;

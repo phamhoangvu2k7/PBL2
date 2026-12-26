@@ -12,7 +12,6 @@ private:
     static int nextContractId;
     static int nextAccountId;
 
-    // them so 0 ben trai, them_so_0(5, 3) = 005
     static string them_so_0(int number, int width);
 
 public:
@@ -22,8 +21,6 @@ public:
     static string generateContractId();
     static string generateAccountId();
 
-    // sau khi nap file, cap nhat bo dem
-    // de ma moi khong trung ma cu
     static void dong_bo_ma(const string& existingId);
 
     // dat bo dem ve 1

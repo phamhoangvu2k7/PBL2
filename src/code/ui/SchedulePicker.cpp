@@ -7,8 +7,6 @@
 #include <QComboBox>
 #include <QStyle>
 
-namespace {
-
 const int DEFAULT_START = 18 * 60;
 const int DEFAULT_END   = 20 * 60;
 const int LAST_MINUTE   = 23 * 60 + 45;
@@ -21,10 +19,7 @@ void fillTimeCombo(QComboBox* combo, int selectedMinutes) {
     combo->setMaxVisibleItems(12);
 }
 
-}  // namespace
-
 SchedulePicker::SchedulePicker(QWidget* parent) : QWidget(parent) {
-    // style rieng, khong phu thuoc stylesheet chung
     setStyleSheet(R"(
         QFrame#slotFrame {
             background-color: #f8fafc;
@@ -102,7 +97,6 @@ SchedulePicker::SlotRow* SchedulePicker::createRow() {
     row->title = new QLabel();
     row->title->setObjectName("slotTitle");
 
-    // hang 1: tieu de + nut xoa
     QHBoxLayout* top = new QHBoxLayout();
     row->removeButton = new QPushButton("Xoa");
     row->removeButton->setObjectName("removeSlotBtn");
@@ -112,7 +106,6 @@ SchedulePicker::SlotRow* SchedulePicker::createRow() {
     top->addWidget(row->removeButton);
     v->addLayout(top);
 
-    // hang 2: 7 nut chon thu, chon duoc nhieu thu
     QHBoxLayout* days = new QHBoxLayout();
     days->setSpacing(6);
     for (int d = 0; d < Schedule::DAY_COUNT; d++) {
@@ -127,7 +120,6 @@ SchedulePicker::SlotRow* SchedulePicker::createRow() {
     days->addStretch();
     v->addLayout(days);
 
-    // hang 3: gio bat dau - ket thuc
     QHBoxLayout* times = new QHBoxLayout();
     times->setSpacing(8);
     row->startCombo = new QComboBox();
@@ -160,7 +152,7 @@ void SchedulePicker::addRow() {
 }
 
 void SchedulePicker::removeRow(SlotRow* row) {
-    if (rows.size() <= 1) return;  // luon giu it nhat 1 khung
+    if (rows.size() <= 1) return;
     rows.removeOne(row);
     rowsLayout->removeWidget(row->frame);
     row->frame->deleteLater();
@@ -226,7 +218,6 @@ void SchedulePicker::updatePreview() {
     } else {
         previewLabel->setText(err);
     }
-    // ap lai style de property invalid co hieu luc
     previewLabel->style()->unpolish(previewLabel);
     previewLabel->style()->polish(previewLabel);
 }

@@ -13,7 +13,7 @@ bool bao_loi(string* outError, const string& msg) {
 
 AuthService::AuthService(AccountRepository& accounts)
     : accountRepo(accounts), currentUser(nullptr) {
-    // chua co admin thi tao mac dinh
+    // tao admin
     if (accountRepo.findByUsername("admin") == nullptr) {
         string adminId  = IdGenerator::generateAccountId();
         string passHash = PasswordHasher::hash("admin123");
@@ -48,7 +48,6 @@ bool AuthService::registerAccount(const string& username, const string& password
         return bao_loi(outError, "Vai tro khong hop le!");
     }
 
-    // Student/Tutor bat buoc co ten, sdt, email
     if (role != "Admin") {
         if (!Validator::khong_rong(fullName)) {
             return bao_loi(outError, "Ho va ten khong duoc de trong!");
@@ -114,7 +113,7 @@ bool    AuthService::da_dang_nhap()       const { return currentUser != nullptr;
 Account* AuthService::tai_khoan_hien_tai()  const { return currentUser; }
 
 string AuthService::vai_tro_hien_tai() const {
-    return currentUser ? currentUser->getRole() : "";
+    return currentUser ? currentUser->get_vai_tro() : "";
 }
 
 string AuthService::ma_nguoi_hien_tai() const {
@@ -125,7 +124,7 @@ string AuthService::ten_hien_tai() const {
     return currentUser ? currentUser->getDisplayName() : "";
 }
 
-bool AuthService::la_admin()   const { return currentUser && currentUser->getRole() == "Admin"; }
+bool AuthService::la_admin()   const { return currentUser && currentUser->get_vai_tro() == "Admin"; }
 
 bool AuthService::username_ton_tai(const string& username) const {
     return accountRepo.findByUsername(username) != nullptr;
@@ -135,8 +134,11 @@ bool AuthService::username_ton_tai(const string& username) const {
 
 vector<string> AuthService::tai_khoan_cua(const string& personId) const {
     vector<string> names;
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
         if (!personId.empty() && a->getPersonId() == personId) names.push_back(a->getUsername());
+        cur = cur->next;
     }
     return names;
 }
@@ -145,9 +147,12 @@ bool AuthService::co_the_xoa_tai_khoan(const string& personId, string* outError)
     if (personId.empty() || personId == "ADMIN") {
         return bao_loi(outError, "Khong the xoa tai khoan Admin!");
     }
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
+        cur = cur->next;
         if (a->getPersonId() != personId) continue;
-        if (a->getRole() == "Admin") return bao_loi(outError, "Khong the xoa tai khoan Admin!");
+        if (a->get_vai_tro() == "Admin") return bao_loi(outError, "Khong the xoa tai khoan Admin!");
         if (a == currentUser) return bao_loi(outError, "Khong the xoa tai khoan dang dang nhap!");
     }
     return true;
@@ -156,7 +161,10 @@ bool AuthService::co_the_xoa_tai_khoan(const string& personId, string* outError)
 bool AuthService::xoa_tai_khoan_cua(const string& personId, string* outError) {
     // kiem tra het truoc, bi chan thi chua xoa gi
     if (!co_the_xoa_tai_khoan(personId, outError)) return false;
-    for (Account* a : accountRepo.toVector()) {
+    Node<Account*>* cur = accountRepo.getAll().getHead();
+    while (cur != nullptr) {
+        Account* a = cur->data;
+        cur = cur->next;
         if (a->getPersonId() == personId) accountRepo.remove(a->getAccountId());
     }
     return true;

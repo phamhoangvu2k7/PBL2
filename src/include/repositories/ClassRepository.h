@@ -6,7 +6,7 @@
 
 class ClassRepository : public Repository<Class> {
 public:
-    explicit ClassRepository(const string& file = "") : Repository<Class>(file) {}
+    ClassRepository(const string& file = "") : Repository<Class>(file) {}
 
 protected:
     string idOf(const Class& item) const override;

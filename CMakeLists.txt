@@ -3,6 +3,7 @@ project(PBL2_TutorCenter LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -32,7 +33,7 @@ set(CORE_SOURCES
     src/code/services/CenterService.cpp
     src/code/services/AuthService.cpp
     src/code/services/AdminService.cpp
-    src/code/services/ProfileSync.cpp
+    src/code/services/DongBoProfile.cpp
     src/code/services/AdminService.cpp
     src/code/services/DemoData.cpp
 )
@@ -71,7 +72,7 @@ set(HEADERS
     src/include/services/CenterService.h
     src/include/services/AuthService.h
     src/include/services/AdminService.h
-    src/include/services/ProfileSync.h
+    src/include/services/DongBoProfile.h
     src/include/services/AdminService.h
     src/include/services/DemoData.h
     src/include/ui/MainWindow.h
