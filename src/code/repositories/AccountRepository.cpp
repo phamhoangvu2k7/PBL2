@@ -6,9 +6,9 @@ const size_t ACCOUNT_ID = 0;
 const size_t USERNAME = 1;
 const size_t PASSWORD_HASH = 2;
 const size_t PERSON_ID = 3;
-const size_t ROLE = 4;
-const size_t FULL_NAME = 5;
-const size_t PHONE = 6;
+const size_t VAI_TRO = 4;
+const size_t HO_TEN = 5;
+const size_t SDT = 6;
 const size_t EMAIL = 7;
 
 string AccountRepository::idOf(const Account& a) const {
@@ -25,13 +25,13 @@ Account* AccountRepository::fromRecord(const vector<string>& r) const {
     if (r.size() < 8 || r[ACCOUNT_ID].empty() || r[USERNAME].empty() || r[PASSWORD_HASH].empty()) {
         return nullptr;
     }
-    const string& role = r[ROLE];
+    const string& role = r[VAI_TRO];
     if (role != "Student" && role != "Tutor" && role != "Admin") return nullptr;
 
     IdGenerator::dong_bo_ma(r[ACCOUNT_ID]);
     IdGenerator::dong_bo_ma(r[PERSON_ID]);
     return new Account(r[ACCOUNT_ID], r[USERNAME], r[PASSWORD_HASH], r[PERSON_ID],
-                       role, r[FULL_NAME], r[PHONE], r[EMAIL]);
+                       role, r[HO_TEN], r[SDT], r[EMAIL]);
 }
 
 bool AccountRepository::onAdd(Account* a) {

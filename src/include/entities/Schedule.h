@@ -18,8 +18,8 @@ private:
     vector<ScheduleSlot> cac_khung;
 
 public:
-    static constexpr int DAY_COUNT = 7;
-    static constexpr int STEP_MINUTES = 15;
+    static const int DAY_COUNT = 7;
+    static const int STEP_MINUTES = 15;
 
     static string ma_thu(int day);
     static int thu_tu_ma(const string& code); 
