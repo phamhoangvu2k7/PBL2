@@ -14,7 +14,7 @@ class LoginWindow : public QDialog {
     Q_OBJECT
 
 public:
-    explicit LoginWindow(AuthService& auth, QWidget* parent = nullptr);
+    LoginWindow(AuthService& auth, QWidget* parent = nullptr);
     ~LoginWindow();
 
 

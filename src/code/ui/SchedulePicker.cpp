@@ -7,8 +7,6 @@
 #include <QComboBox>
 #include <QStyle>
 
-namespace {
-
 const int DEFAULT_START = 18 * 60;
 const int DEFAULT_END   = 20 * 60;
 const int LAST_MINUTE   = 23 * 60 + 45;
@@ -19,8 +17,6 @@ void fillTimeCombo(QComboBox* combo, int selectedMinutes) {
     }
     combo->setCurrentIndex(selectedMinutes / Schedule::STEP_MINUTES);
     combo->setMaxVisibleItems(12);
-}
-
 }
 
 SchedulePicker::SchedulePicker(QWidget* parent) : QWidget(parent) {
