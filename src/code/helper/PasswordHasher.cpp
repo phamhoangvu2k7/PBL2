@@ -1,4 +1,5 @@
 #include "../../include/helper/PasswordHasher.h"
+#include <cstdint>
 
 string PasswordHasher::hash(const string& s) {
     uint32_t h = 5381;

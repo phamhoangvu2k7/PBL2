@@ -555,13 +555,14 @@ QWidget* MainWindow::createOverviewTab() {
     contractsBox = new QGroupBox("Hop Dong Cua Toi");
     QVBoxLayout* vCt = new QVBoxLayout(contractsBox);
     contractsTableWidget = new QTableWidget();
-    contractsTableWidget->setColumnCount(8);
-    contractsTableWidget->setHorizontalHeaderLabels({"Ma Hop Dong", "Ma Hoc Vien", "Ma Gia Su", "Mon Hoc", "Lich Trinh",
-                                                     "Trang Thai", "Yeu Cau Boi", "Ly Do Ket Thuc"});
+    contractsTableWidget->setColumnCount(9);
+    contractsTableWidget->setHorizontalHeaderLabels({"Ma Hop Dong", "Ma Hoc Vien", "Ma Gia Su", "Doi Tac", "Mon Hoc",
+                                                     "Lich Trinh", "Trang Thai", "Yeu Cau Boi", "Ly Do Ket Thuc"});
     contractsTableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     contractsTableWidget->setEditTriggers(QAbstractItemView::NoEditTriggers);
     contractsTableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
     contractsTableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
+    contractsTableWidget->setWordWrap(true);
     vCt->addWidget(contractsTableWidget);
 
     QHBoxLayout* hContractActions = new QHBoxLayout();
@@ -586,6 +587,22 @@ QWidget* MainWindow::createOverviewTab() {
     connect(btnCancelEnd,  &QPushButton::clicked, this, &MainWindow::onCancelEndRequest);
     connect(btnAdminEnd,   &QPushButton::clicked, this, &MainWindow::onAdminEndContract);
     connect(contractsTableWidget, &QTableWidget::itemSelectionChanged, this, &MainWindow::updateContractActions);
+
+    connect(contractsTableWidget, &QTableWidget::cellClicked, this, [this](int row, int col) {
+        if (m_currentRole == "Student" && col == 3) {
+            QTableWidgetItem* item = contractsTableWidget->item(row, 3);
+            if (item) {
+                QString tutorId = item->data(Qt::UserRole).toString();
+                if (!tutorId.isEmpty()) showTutorProfile(tutorId);
+            }
+        } else if (m_currentRole == "Tutor" && col == 2) {
+            QTableWidgetItem* item = contractsTableWidget->item(row, 2);
+            if (item) {
+                QString studentId = item->data(Qt::UserRole).toString();
+                if (!studentId.isEmpty()) showStudentProfile(studentId);
+            }
+        }
+    });
 
     return tab;
 }
@@ -624,6 +641,51 @@ void MainWindow::showTutorProfile(const QString& tutorId) {
     form->addRow("Kinh nghiem:", value(QString::number(t->get_so_nam_kn()) + " nam"));
     form->addRow("Thanh tich:", value(UiHelper::sang_qstring(t->get_thanh_tich())));
     form->addRow("Lich ranh:", value(UiHelper::sang_qstring(t->getSchedule())));
+    root->addLayout(form);
+
+    QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    root->addWidget(buttons);
+
+    dlg.exec();
+}
+
+void MainWindow::showStudentProfile(const QString& studentId) {
+    Student* s = service.tim_hoc_vien(studentId.toStdString());
+    if (!s) {
+        QMessageBox::warning(this, "Canh bao", "Khong tim thay ho so hoc vien " + studentId + "!");
+        return;
+    }
+
+    QDialog dlg(this);
+    dlg.setWindowTitle("Ho So Hoc Vien - " + UiHelper::sang_qstring(s->get_ho_ten()));
+    dlg.setMinimumWidth(480);
+
+    QVBoxLayout* root = new QVBoxLayout(&dlg);
+    QFormLayout* form = new QFormLayout();
+    form->setLabelAlignment(Qt::AlignRight | Qt::AlignTop);
+    form->setSpacing(10);
+
+    auto value = [](const QString& text) {
+        QLabel* l = new QLabel(text.isEmpty() ? QString("(chua cap nhat)") : text);
+        l->setWordWrap(true);
+        l->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        return l;
+    };
+
+    QLabel* name = new QLabel(UiHelper::sang_qstring(s->get_ho_ten()));
+    name->setStyleSheet("font-size:16px;font-weight:bold;color:#1e2b4a;");
+    form->addRow("Ho va ten:", name);
+    form->addRow("Ma hoc vien:", value(UiHelper::sang_qstring(s->getId())));
+    form->addRow("Gioi tinh:", value(UiHelper::sang_qstring(s->get_gioi_tinh())));
+    form->addRow("Ngay sinh:", value(UiHelper::sang_qstring(s->get_ngay_sinh())));
+    form->addRow("Khoi lop:", value(UiHelper::sang_qstring(s->get_khoi_lop())));
+    form->addRow("So dien thoai:", value(UiHelper::sang_qstring(s->get_sdt())));
+    form->addRow("Email:", value(UiHelper::sang_qstring(s->getEmail())));
+    form->addRow("Dia chi:", value(UiHelper::sang_qstring(s->get_dia_chi())));
+    form->addRow("Mon can hoc:", value(UiHelper::sang_qstring(s->get_mon_hoc())));
+    form->addRow("Ngan sach:", value(s->get_ngan_sach() > 0 ? QString::number(s->get_ngan_sach(), 'f', 0) + " VND" : QString()));
+    form->addRow("Lich ranh:", value(UiHelper::sang_qstring(s->getSchedule())));
     root->addLayout(form);
 
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Close);
@@ -1160,8 +1222,8 @@ void MainWindow::onCancelBooking() {
 
 
 void MainWindow::updateContractActions() {
-    QString status      = selectedCell(contractsTableWidget, 5);
-    QString requestedBy = selectedCell(contractsTableWidget, 6);
+    QString status      = selectedCell(contractsTableWidget, 6);
+    QString requestedBy = selectedCell(contractsTableWidget, 7);
     bool isParty = (m_currentRole == "Student" || m_currentRole == "Tutor");
     bool mine    = (requestedBy == m_currentPersonId);
 
@@ -1194,7 +1256,7 @@ void MainWindow::onRequestEndContract() {
 void MainWindow::onConfirmEndContract() {
     QString contractId = selectedCell(contractsTableWidget, 0);
     if (contractId.isEmpty()) return;
-    QString reason = selectedCell(contractsTableWidget, 7);
+    QString reason = selectedCell(contractsTableWidget, 8);
     if (!confirm("Dong y ket thuc", "Ket thuc hop dong " + contractId + "?\nLy do: " + reason)) return;
 
     string error;
@@ -1373,6 +1435,17 @@ void MainWindow::refreshContracts() {
     contractsBox->setTitle(isAdmin ? "Toan Bo Hop Dong Trong He Thong" : "Hop Dong Cua Toi");
     if (!isAdmin && !isStudent && !isTutor) return;
 
+    if (isStudent) {
+        contractsTableWidget->setHorizontalHeaderLabels({"Ma Hop Dong", "Ma Hoc Vien", "Ma Gia Su", "Ten Gia Su", "Mon Hoc",
+                                                         "Lich Trinh", "Trang Thai", "Yeu Cau Boi", "Ly Do Ket Thuc"});
+    } else if (isTutor) {
+        contractsTableWidget->setHorizontalHeaderLabels({"Ma Hop Dong", "Ma Hoc Vien", "Ten Hoc Vien", "Ma Gia Su", "Mon Hoc",
+                                                         "Lich Trinh", "Trang Thai", "Yeu Cau Boi", "Ly Do Ket Thuc"});
+    } else {
+        contractsTableWidget->setHorizontalHeaderLabels({"Ma Hop Dong", "Ma Hoc Vien", "Ma Gia Su", "Doi Tac", "Mon Hoc",
+                                                         "Lich Trinh", "Trang Thai", "Yeu Cau Boi", "Ly Do Ket Thuc"});
+    }
+
     string me = m_currentPersonId.toStdString();
     int row = 0;
     Node<Contract*>* cur = service.ds_hop_dong().getHead();
@@ -1383,20 +1456,34 @@ void MainWindow::refreshContracts() {
             (isTutor   && ct->getTutorId()   == me);
 
         if (match) {
+            Tutor* t = service.tim_gia_su(ct->getTutorId());
+            Student* s = service.tim_hoc_vien(ct->getStudentId());
+            QString tutorName   = t ? UiHelper::sang_qstring(t->get_ho_ten()) : UiHelper::sang_qstring(ct->getTutorId()) + " (da xoa)";
+            QString studentName = s ? UiHelper::sang_qstring(s->get_ho_ten()) : UiHelper::sang_qstring(ct->getStudentId()) + " (da xoa)";
+
             QString period = (ct->get_ngay_bat_dau().empty() && ct->get_ngay_ket_thuc().empty())
                 ? QString("-")
                 : UiHelper::sang_qstring(ct->get_ngay_bat_dau()) + " -> " + UiHelper::sang_qstring(ct->get_ngay_ket_thuc());
             contractsTableWidget->insertRow(row);
             contractsTableWidget->setItem(row, 0, UiHelper::o_bang(UiHelper::sang_qstring(ct->getContractId())));
             contractsTableWidget->setItem(row, 1, UiHelper::o_bang(UiHelper::sang_qstring(ct->getStudentId())));
-            contractsTableWidget->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(ct->getTutorId())));
-            contractsTableWidget->setItem(row, 3, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_mon_hoc())));
-            contractsTableWidget->setItem(row, 4, UiHelper::o_bang(period));
-            contractsTableWidget->setItem(row, 5, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_trang_thai())));
-            contractsTableWidget->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_nguoi_yeu_cau())));
+            if (isStudent) {
+                contractsTableWidget->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(ct->getTutorId())));
+                contractsTableWidget->setItem(row, 3, t ? UiHelper::o_link_gia_su(tutorName, ct->getTutorId()) : UiHelper::o_bang(tutorName));
+            } else if (isTutor) {
+                contractsTableWidget->setItem(row, 2, s ? UiHelper::o_link_hoc_vien(studentName, ct->getStudentId()) : UiHelper::o_bang(studentName));
+                contractsTableWidget->setItem(row, 3, UiHelper::o_bang(UiHelper::sang_qstring(ct->getTutorId())));
+            } else {
+                contractsTableWidget->setItem(row, 2, UiHelper::o_bang(UiHelper::sang_qstring(ct->getTutorId())));
+                contractsTableWidget->setItem(row, 3, UiHelper::o_bang(studentName + "  -  " + tutorName));
+            }
+            contractsTableWidget->setItem(row, 4, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_mon_hoc())));
+            contractsTableWidget->setItem(row, 5, UiHelper::o_bang(period));
+            contractsTableWidget->setItem(row, 6, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_trang_thai())));
+            contractsTableWidget->setItem(row, 7, UiHelper::o_bang(UiHelper::sang_qstring(ct->get_nguoi_yeu_cau())));
             QString reason = UiHelper::sang_qstring(ct->get_ly_do_ket_thuc());
             if (!ct->get_ngay_da_ket_thuc().empty()) reason += " (" + UiHelper::sang_qstring(ct->get_ngay_da_ket_thuc()) + ")";
-            contractsTableWidget->setItem(row, 7, UiHelper::o_bang(reason));
+            contractsTableWidget->setItem(row, 8, UiHelper::o_bang(reason));
 
             if (ct->get_trang_thai() == "EndRequested") {
                 for (int col = 0; col < contractsTableWidget->columnCount(); col++)
@@ -1406,6 +1493,7 @@ void MainWindow::refreshContracts() {
         }
         cur = cur->next;
     }
+    contractsTableWidget->resizeRowsToContents();
     updateContractActions();
 }
 

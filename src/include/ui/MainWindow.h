@@ -112,6 +112,7 @@ private:
     void populateActorCombos();
     QString identityText() const;
     void showTutorProfile(const QString& tutorId);
+    void showStudentProfile(const QString& studentId);
     void refreshIdentity();
     void refreshPendingRequests();
     void refreshMyClasses();
