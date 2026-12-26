@@ -13,7 +13,7 @@ bool bao_loi(string* outError, const string& msg) {
 
 AuthService::AuthService(AccountRepository& accounts)
     : accountRepo(accounts), currentUser(nullptr) {
-    // chua co admin thi tao mac dinh
+    // tao admin
     if (accountRepo.findByUsername("admin") == nullptr) {
         string adminId  = IdGenerator::generateAccountId();
         string passHash = PasswordHasher::hash("admin123");
@@ -48,7 +48,6 @@ bool AuthService::registerAccount(const string& username, const string& password
         return bao_loi(outError, "Vai tro khong hop le!");
     }
 
-    // Student/Tutor bat buoc co ten, sdt, email
     if (role != "Admin") {
         if (!Validator::khong_rong(fullName)) {
             return bao_loi(outError, "Ho va ten khong duoc de trong!");

@@ -3,8 +3,6 @@
 #include <cctype>
 #include <cstdio>
 
-namespace {
-
 const char* DAY_CODES[Schedule::DAY_COUNT] = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
 const char* DAY_NAMES[Schedule::DAY_COUNT] = {"Thu 2", "Thu 3", "Thu 4", "Thu 5", "Thu 6", "Thu 7", "Chu Nhat"};
 const unsigned ALL_DAYS_MASK = (1u << Schedule::DAY_COUNT) - 1; 
@@ -51,8 +49,6 @@ string noi_cac_thu(unsigned mask, const char* const names[], const string& sep) 
     }
     return out;
 }
-
-} 
 
 // ngay / gio
 
@@ -144,7 +140,7 @@ bool Schedule::trung_lich(const Schedule& other) const {
 }
 
 
-// "T2,T4 (18:00-20:00); CN (08:00-10:00)"
+// "T2,T4 (18:00-20:00);
 string Schedule::chuoi_luu() const {
     string out;
     for (const ScheduleSlot& s : cac_khung) {
@@ -154,7 +150,7 @@ string Schedule::chuoi_luu() const {
     return out;
 }
 
-// "Thu 2, Thu 4: 18:00 - 20:00; Chu Nhat: 08:00 - 10:00"
+// "Thu 2, Thu 4: 18:00 - 20:00;
 string Schedule::chuoi_hien_thi() const {
     string out;
     for (const ScheduleSlot& s : cac_khung) {
@@ -164,7 +160,6 @@ string Schedule::chuoi_hien_thi() const {
     return out;
 }
 
-// moi khung "<cac thu> (<bat dau>-<ket thuc>)", cac khung cach nhau boi ';'
 bool Schedule::doc_lich(const string& text, Schedule& out, string* err) {
     out.xoa_het();
     if (StringUtils::trim(text).empty()) {
@@ -193,7 +188,6 @@ bool Schedule::doc_lich(const string& text, Schedule& out, string* err) {
             error = "Dinh dang lich hoc sai! VD dung: T2,T4 (19:00-21:00); T6 (08:00-10:00)";
         }
         else if (!doc_cac_thu(part.substr(0, open), mask, &error)) {
-            // error da duoc ghi
         }
         else if (!doc_gio(part.substr(open + 1, dash - open - 1), phut_bat_dau) ||
                    !doc_gio(part.substr(dash + 1, close - dash - 1), phut_ket_thuc)) {

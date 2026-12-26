@@ -13,7 +13,7 @@ private:
     Account* currentUser;     
 
 public:
-    explicit AuthService(AccountRepository& accounts);
+    AuthService(AccountRepository& accounts);
 
     bool registerAccount(const string& username, const string& password,
                          const string& role, const string& fullName = "",

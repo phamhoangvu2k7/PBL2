@@ -31,7 +31,6 @@ public:
     string get_sdt() const;
     string getEmail() const;
 
-    // ten hien thi, thieu thi dung username
     string getDisplayName() const;
 
     void setAccountId(const string& id);

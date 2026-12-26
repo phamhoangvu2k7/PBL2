@@ -23,7 +23,7 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(AuthService* auth, CenterService& service, QWidget* parent = nullptr);
+    MainWindow(AuthService* auth, CenterService& service, QWidget* parent = nullptr);
     ~MainWindow();
 
 private:

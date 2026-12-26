@@ -6,7 +6,7 @@
 
 class TutorRepository : public Repository<Tutor> {
 public:
-    explicit TutorRepository(const string& file = "") : Repository<Tutor>(file) {}
+    TutorRepository(const string& file = "") : Repository<Tutor>(file) {}
 
 protected:
     string idOf(const Tutor& item) const override;
