@@ -30,8 +30,8 @@ protected:
     virtual vector<string> toRecord(const T& item) const = 0;
     virtual T* fromRecord(const vector<string>& record) const = 0;  
 
-    virtual bool onAdd(T*) { return true; }
-    virtual void onRemove(T*) {}  // lop con go bang bam phu
+    virtual bool onAdd(T*) { return true; } // them dk add
+    virtual void onRemove(T*) {}  // them xu ly truoc khi delete
 
 public:
     Repository(const string& file) : filePath(file) {}

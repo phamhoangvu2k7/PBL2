@@ -23,6 +23,8 @@
 #include <QAction>
 #include <QInputDialog>
 #include <QColor>
+#include <QDateEdit>
+#include <QDate>
 
 MainWindow::MainWindow(AuthService* auth, CenterService& svc, QWidget* parent)
     : QMainWindow(parent), service(svc), m_auth(auth), m_currentRole("Guest"),
@@ -453,6 +455,20 @@ QWidget* MainWindow::createTutorTab() {
     openSubjectInput = new QLineEdit(); openSubjectInput->setPlaceholderText("Mon hoc (VD: Toan 12)");
     schedulePicker   = new SchedulePicker();
     openFeeInput     = new QLineEdit(); openFeeInput->setPlaceholderText("Hoc phi moi buoi (VD: 140000)");
+    openStartDateInput = new QDateEdit(QDate::currentDate());
+    openStartDateInput->setDisplayFormat("dd/MM/yyyy");
+    openStartDateInput->setCalendarPopup(true);
+    openEndDateInput = new QDateEdit(QDate::currentDate().addMonths(3));
+    openEndDateInput->setDisplayFormat("dd/MM/yyyy");
+    openEndDateInput->setCalendarPopup(true);
+
+    QWidget* dateRow = new QWidget();
+    QHBoxLayout* dateLayout = new QHBoxLayout(dateRow);
+    dateLayout->setContentsMargins(0, 0, 0, 0);
+    dateLayout->setSpacing(6);
+    dateLayout->addWidget(openStartDateInput, 1);
+    dateLayout->addWidget(new QLabel("den"));
+    dateLayout->addWidget(openEndDateInput, 1);
 
     QPushButton* btnOpen = new QPushButton("Mo Ca Day");
     btnOpen->setObjectName("btnSuccess");
@@ -460,6 +476,7 @@ QWidget* MainWindow::createTutorTab() {
     openForm->addRow("Ma Lop (tu sinh):", autoIdNote);
     openForm->addRow("Mon Hoc:",          openSubjectInput);
     openForm->addRow("Hoc Phi/Buoi:",     openFeeInput);
+    openForm->addRow("Thoi Gian Hoc:",    dateRow);
     openForm->addRow("Lich Hoc:",         schedulePicker);
     leftLayout->addWidget(openBox);
     leftLayout->addStretch();
@@ -1124,13 +1141,28 @@ void MainWindow::onOpenClass() {
         return;
     }
 
+    QDate startDate = openStartDateInput->date();
+    QDate endDate = openEndDateInput->date();
+    if (endDate < startDate) {
+        QMessageBox::warning(this, "Canh bao", "Ngay ket thuc phai lon hon hoac bang ngay bat dau!");
+        return;
+    }
+
+    string startStr = startDate.toString("dd/MM/yyyy").toStdString();
+    string endStr = endDate.toString("dd/MM/yyyy").toStdString();
+
     string newClassId, error;
-    if (service.mo_lop(tutorId, subject, schedule.chuoi_luu(), fee, "", "", &newClassId, &error)) {
+    if (service.mo_lop(tutorId, subject, schedule.chuoi_luu(), fee, startStr, endStr, &newClassId, &error)) {
         QMessageBox::information(this, "Thanh cong",
-            QString("Mo ca day thanh cong!\nMa lop tu dong sinh: %1\nLich: %2")
-            .arg(UiHelper::sang_qstring(newClassId), UiHelper::sang_qstring(schedule.chuoi_hien_thi())));
+            QString("Mo ca day thanh cong!\nMa lop tu dong sinh: %1\nThoi gian: %2 -> %3\nLich: %4")
+            .arg(UiHelper::sang_qstring(newClassId),
+                 UiHelper::sang_qstring(startStr),
+                 UiHelper::sang_qstring(endStr),
+                 UiHelper::sang_qstring(schedule.chuoi_hien_thi())));
         openSubjectInput->clear();
         openFeeInput->clear();
+        openStartDateInput->setDate(QDate::currentDate());
+        openEndDateInput->setDate(QDate::currentDate().addMonths(3));
         schedulePicker->reset();
         refreshAllTables();
     } else {

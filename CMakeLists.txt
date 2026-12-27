@@ -44,7 +44,7 @@ set(SOURCES
     src/code/ui/SchedulePicker.cpp
     src/code/ui/MainWindow.cpp
     src/code/ui/LoginWindow.cpp
-    src/code/main_gui.cpp
+    src/code/main.cpp
 )
 
 set(HEADERS

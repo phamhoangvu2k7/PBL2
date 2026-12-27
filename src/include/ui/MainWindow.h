@@ -18,6 +18,7 @@
 
 class SchedulePicker;
 class QPlainTextEdit;
+class QDateEdit;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -65,6 +66,8 @@ private:
     QLineEdit* openSubjectInput;
     SchedulePicker* schedulePicker;
     QLineEdit* openFeeInput;
+    QDateEdit* openStartDateInput;
+    QDateEdit* openEndDateInput;
     QTableWidget* pendingRequestsTable;
 
     QLabel* pfIdLabel;

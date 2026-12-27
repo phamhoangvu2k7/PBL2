@@ -1,0 +1,6 @@
+GS001|Pham Hoang Vu|0931112233|hoangvu.tutor@gmail.com|54 Nguyen Luong Bang, Da Nang|Nam|25/12/1999|Toan, Vat Ly|Dai hoc Bach Khoa Da Nang|4|180000.000000|T2,T3,T4,T5|1||Giai Nhi HSG Quoc gia Toan
+GS002|Le Thi Mai Anh|0932223344|maianh.tutor@gmail.com|102 Ton Duc Thang, Da Nang|Nu|10/05/2000|Hoa Hoc|Dai hoc Su Pham Da Nang|3|150000.000000|T2,T4|1||Thu khoa dau ra Su pham Hoa
+GS003|Nguyen Minh Tri|0933334455|minhtri.tutor@gmail.com|22 Phan Chau Trinh, Da Nang|Nam|14/07/1998|Tieng Anh, IELTS|Dai hoc Ngoai Ngu Da Nang|5|200000.000000|T3,T5,T7,CN|1||IELTS 8.0, chung chi TESOL
+GS004|Le Minh Danh|0901173835|minhdanh.tutor@gmail.com|16 Nguyen Nhu Hanh, Da Nang|Nam|10/11/2005|Tin Hoc, C++, OOP|Dai hoc Bach Khoa Da Nang|2|190000.000000|T2,T4,T6,T7,CN|1||Nhat tinh HSG Tin, doi tuyen ICPC Quoc gia
+GS005|Tran Thu Ha|0935556677|thuha.tutor@gmail.com|67 Hung Vuong, Da Nang|Nu|02/03/1997|Ngu Van|Thac si Ngu Van - DH Hue|6|150000.000000|T2,T4|1||Giai Nhat HSG Van cap Thanh pho
+GS006|Hoang Quoc Bao|0936667788|quocbao.tutor@gmail.com|39 Ngo Si Lien, Da Nang|Nam|19/09/2001|Toan, Vat Ly|Dai hoc Bach Khoa Da Nang|2|150000.000000|T2,T4,T7|1||Giai Ba Olympic Vat Ly sinh vien
