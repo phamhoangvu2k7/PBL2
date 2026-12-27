@@ -1,0 +1,6 @@
+SV001|Nguyen Van An|12|0901112233|an.nguyen@gmail.com|123 Le Loi, Da Nang|Nam|15/03/2008|Toan, Vat Ly|T2,T4|180000.000000|1|
+SV002|Tran Thi Bao Ngoc|11|0902223344|baongoc.tran@gmail.com|45 Tran Phu, Da Nang|Nu|22/08/2009|Hoa Hoc|T2,T4|150000.000000|1|
+SV003|Le Hoang Minh Quan|10|0903334455|minhquan.le@gmail.com|78 Nguyen Van Linh, Da Nang|Nam|09/11/2010|Tieng Anh|T3,T5|160000.000000|1|
+SV004|Pham Khanh Linh|12|0904445566|khanhlinh.pham@gmail.com|210 Dien Bien Phu, Da Nang|Nu|04/05/2008|Tin Hoc|T2,T4,T6|170000.000000|1|
+SV005|Do Gia Huy|9|0905556677|giahuy.do@gmail.com|15 Hoang Dieu, Da Nang|Nam|18/01/2011|Ngu Van, OOP|T2,T4,T7,CN|150000.000000|1|
+SV006|Vo Thi Thanh Truc|11|0906667788|thanhtruc.vo@gmail.com|88 Ngo Quyen, Da Nang|Nu|30/09/2009|Toan, Vat Ly|T2,T4|150000.000000|0|

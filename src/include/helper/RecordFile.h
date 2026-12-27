@@ -19,4 +19,6 @@ public:
     static bool ghi_file(const string& path, const vector<string>& lines);
 };
 
+
+
 #endif

@@ -10,10 +10,10 @@ int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     AccountRepository accountRepo("src/data/accounts.txt");
-    StudentRepository studentRepo("src/data/center_students.txt");
-    TutorRepository tutorRepo("src/data/center_tutors.txt");
-    ClassRepository classRepo("src/data/center_classes.txt");
-    ContractRepository contractRepo("src/data/center_contracts.txt");
+    StudentRepository studentRepo("src/data/students.txt");
+    TutorRepository tutorRepo("src/data/tutors.txt");
+    ClassRepository classRepo("src/data/classes.txt");
+    ContractRepository contractRepo("src/data/contracts.txt");
     accountRepo.load();
 
     AuthService auth(accountRepo);
